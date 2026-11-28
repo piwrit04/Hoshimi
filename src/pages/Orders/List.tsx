@@ -365,7 +365,7 @@ export default function Orders() {
       {
         key: 'amount',
         title: '金额 · 到手',
-        width: '11%',
+        width: '12%',
         align: 'center',
         sortable: true,
         emphasis: 'anchor',
@@ -374,7 +374,7 @@ export default function Orders() {
       {
         key: 'dates',
         title: '下单 · 完单',
-        width: '12%',
+        width: '13%',
         align: 'center',
         render: (r) => <OrderDatesCell order={r} />,
       },
@@ -389,7 +389,7 @@ export default function Orders() {
       {
         key: 'actions',
         title: '操作',
-        width: '11%',
+        width: '12%',
         align: 'center',
         render: (r) => (
           <OrderRowActions order={r} onMove={move} onEdit={() => openEdit(r.id)} />
@@ -658,12 +658,26 @@ export default function Orders() {
   )
 }
 
-function shortDateTime(iso?: string | null) {
-  if (!iso) return '—'
+function dateTimeParts(iso?: string | null): { day: string; time: string } | null {
+  if (!iso) return null
   const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return '—'
+  if (Number.isNaN(d.getTime())) return null
   const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+  return {
+    day: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+    time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+  }
+}
+
+function DateTimeStack({ iso }: { iso?: string | null }) {
+  const parts = dateTimeParts(iso)
+  if (!parts) return <span className="dd-cell-date">—</span>
+  return (
+    <span className="dd-cell-date">
+      <span className="dd-cell-date__day tabular-nums">{parts.day}</span>
+      <span className="dd-cell-date__time tabular-nums">{parts.time}</span>
+    </span>
+  )
 }
 
 function gameLabel(order: Order, games: { id: string; name: string }[]) {
@@ -823,12 +837,12 @@ function OrderMoneyCell({ order }: { order: Order }) {
 /** 下单时间 · 完单时间 */
 function OrderDatesCell({ order }: { order: Order }) {
   return (
-    <div className="dd-cell-dual">
-      <div className="dd-cell-dual__top tabular-nums whitespace-nowrap">
-        {shortDateTime(order.createdAt)}
+    <div className="dd-cell-dual dd-cell-dual--dates">
+      <div className="dd-cell-dual__top">
+        <DateTimeStack iso={order.createdAt} />
       </div>
-      <div className="dd-cell-dual__bot tabular-nums whitespace-nowrap">
-        {order.completedAt ? shortDateTime(order.completedAt) : '—'}
+      <div className="dd-cell-dual__bot">
+        <DateTimeStack iso={order.completedAt} />
       </div>
     </div>
   )

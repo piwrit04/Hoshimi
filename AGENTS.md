@@ -349,7 +349,9 @@ npm run dev            # 或 npm run preview
 | 多行备注不用胶囊圆角 | `.dd-control--textarea` 用 `--radius-md` |
 | 侧栏展开时订单号等主列要读完 | 列最小宽 + 容器查询收起次要列；不要靠收窄侧栏 |
 | 仅官服时状态提示仍要读完 | 单选项分段 `l2g-seg--fit`，提示不截断、不设死高度 |
-| 1280 / 侧栏展开时搜索占位符读完 | 顶栏按内容宽；筛选搜索不 shrink 到半个字 |
+| 1280 / 侧栏展开时搜索占位符读完 | 顶栏按内容宽；订单/待办/客户筛选用 `.l2g-page-search`，不 shrink 到半个字 |
+| 「金额 · 到手」表头和日期要读完 | 金额列 min-width + 不 ellipsis；日期按「日 / 时分」折，勿从中间切断 |
+| 操作列不要贴着滚动条 | 操作列 min-width + 右侧额外 padding |
 | 勾选列要像复选框 | `data-col="select"` + overflow visible，勿裁成「…」 |
 | 下拉不要挡住合计 | `FormSelect` 必要时向上翻，避开 `.dd-order-lines__total` |
 | 切页内容立刻清晰 | 不要整页淡入；页面壳不加 `ds-rise` |

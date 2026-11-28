@@ -382,7 +382,7 @@ function CustomerList() {
           ))}
         </div>
         <div className="ds-toolbar">
-          <div className="relative w-64" data-page-search>
+          <div className="relative l2g-page-search" data-page-search>
             <Search
               size={16}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"

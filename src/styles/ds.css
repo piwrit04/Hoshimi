@@ -1240,9 +1240,9 @@
 }
 .l2g-filter-bar .ds-toolbar [data-page-search],
 .l2g-filter-bar .ds-toolbar .l2g-page-search {
-  width: 13.75rem;
-  min-width: 13.75rem;
-  flex: 0 0 13.75rem;
+  width: 15rem;
+  min-width: 15rem;
+  flex: 0 0 15rem;
 }
 .l2g-filter-bar .ds-toolbar > .w-32,
 .l2g-filter-bar .ds-toolbar > .w-36 {
@@ -1505,6 +1505,57 @@
   flex-wrap: wrap;
   white-space: normal;
 }
+.l2g-table .dd-table th[data-col="amount"],
+.l2g-table .dd-table td[data-col="amount"] {
+  min-width: 7.75rem;
+  overflow: visible;
+  text-overflow: unset;
+  white-space: nowrap;
+}
+.l2g-table .dd-table th[data-col="dates"],
+.l2g-table .dd-table td[data-col="dates"] {
+  min-width: 6.75rem;
+  overflow: visible;
+  text-overflow: unset;
+}
+.l2g-table .dd-cell-dual--dates .dd-cell-dual__top,
+.l2g-table .dd-cell-dual--dates .dd-cell-dual__bot {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: unset;
+}
+.dd-cell-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 0;
+  line-height: 1.3;
+}
+.dd-cell-date__day,
+.dd-cell-date__time {
+  display: block;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: unset;
+}
+.dd-cell-date__time {
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+.l2g-table .dd-table col[data-col="actions"],
+.l2g-table .dd-table th[data-col="actions"],
+.l2g-table .dd-table td[data-col="actions"] {
+  min-width: 9.25rem;
+  overflow: visible;
+  text-overflow: unset;
+  padding-right: 1.5rem;
+}
+.l2g-table .dd-table-wrap {
+  padding-right: 10px;
+  box-sizing: border-box;
+}
 .l2g-table .dd-cell-dual__top .truncate,
 .l2g-table .dd-cell-dual__bot .truncate,
 .l2g-table .dd-cell-dual__title {
@@ -1529,6 +1580,16 @@
   .l2g-table .dd-table td[data-col="select"] {
     padding-left: 14px;
     padding-right: 8px;
+  }
+  .l2g-table .dd-table th[data-col="amount"],
+  .l2g-table .dd-table td[data-col="amount"] {
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: unset;
+  }
+  .l2g-table .dd-table th[data-col="actions"],
+  .l2g-table .dd-table td[data-col="actions"] {
+    padding-right: 1.5rem;
   }
 }
 

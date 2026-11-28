@@ -427,14 +427,14 @@ export default function TodoPage() {
               ))}
             </div>
             <div className="ds-toolbar">
-              <div className="relative w-64" data-page-search>
+              <div className="relative l2g-page-search" data-page-search>
                 <Search
                   size={16}
                   className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                 />
                 <input
                   className="dd-control w-full !pl-9 !pr-8"
-                  placeholder="搜索客户、单号、项目…"
+                  placeholder="搜索客户、单号、项目"
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value)

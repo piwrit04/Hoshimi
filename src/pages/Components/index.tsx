@@ -75,10 +75,25 @@ export default function ComponentsPage() {
   const [activeId, setActiveId] = useState<string>(COMPONENTS[0]?.id ?? '')
   const scrollRef = useRef<HTMLElement | null>(null)
   const [tocOpen, setTocOpen] = useState(false)
+  /* 0 只画页头+加载说明，1 第一类，2 其余。避免首屏长时间空白。 */
+  const [phase, setPhase] = useState(0)
 
   useEffect(() => {
     scrollRef.current = getScrollRoot()
   }, [])
+
+  useEffect(() => {
+    let inner = 0
+    const outer = window.requestAnimationFrame(() => {
+      setPhase(1)
+      inner = window.requestAnimationFrame(() => setPhase(2))
+    })
+    return () => {
+      window.cancelAnimationFrame(outer)
+      if (inner) window.cancelAnimationFrame(inner)
+    }
+  }, [])
+  const tailReady = phase >= 2
 
   /* ---------- 滚动高亮 ----------
      每个示例段的最外层带 data-sensor="<组件 id>"。
@@ -117,7 +132,7 @@ export default function ComponentsPage() {
       window.removeEventListener('resize', onScroll)
       if (raf) cancelAnimationFrame(raf)
     }
-  }, [])
+  }, [tailReady])
 
   /* ---------- 从全局搜索跳过来 ----------
      FloatingSearch 用的是 <Link to="/components#sec-xxx">。
@@ -134,13 +149,13 @@ export default function ComponentsPage() {
       root.scrollTo({ top: root.scrollTop + offset - 16, behavior: 'smooth' })
     }
     /* 首次进来（直接带 hash）稍微等一帧，等布局稳定 */
-    const t = window.setTimeout(go, 60)
+    const t = window.setTimeout(go, tailReady ? 60 : 0)
     window.addEventListener('hashchange', go)
     return () => {
       window.clearTimeout(t)
       window.removeEventListener('hashchange', go)
     }
-  }, [])
+  }, [tailReady])
 
   const scrollToAnchor = (anchor: string) => {
     const el = document.getElementById(anchor)
@@ -256,9 +271,15 @@ export default function ComponentsPage() {
 
         {/* ---------- 右侧正文 ---------- */}
         <div className="flex-1 min-w-0">
-          {CATEGORY_ORDER.map((cat) => {
+          {phase === 0 ? (
+            <p className="ds-caption py-6" aria-live="polite">
+              正在加载组件预览…
+            </p>
+          ) : null}
+          {phase >= 1 ? CATEGORY_ORDER.map((cat, index) => {
             const list = componentsByCategory(cat)
             if (list.length === 0) return null
+            if (index > 0 && !tailReady) return null
             return (
               <section key={cat} className="mb-10">
                 {/* 分类标题 */}
@@ -275,10 +296,14 @@ export default function ComponentsPage() {
                 </div>
               </section>
             )
-          })}
+          }) : null}
 
-          {/* 文末：刻意不做的那些 */}
-          <OmittedList />
+          {phase === 1 ? (
+            <p className="ds-caption py-6" aria-live="polite">
+              正在加载其余组件…
+            </p>
+          ) : null}
+          {phase >= 2 ? <OmittedList /> : null}
         </div>
       </div>
 
