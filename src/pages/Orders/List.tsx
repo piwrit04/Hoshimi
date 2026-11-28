@@ -49,7 +49,6 @@ import { yuan, yuan2 } from '@/lib/format'
 import { daysUntilLabel } from '@/domain/workbench'
 import { daysBetween, todayISO } from '@/domain/dates'
 import { cn } from '@/lib/utils'
-import { seedDemoLedger } from '@/lib/seed-demo'
 
 /*
  * 订单列表：筛选 / 排序记住在模块级；深链 query 整组替换筛选；无参进页重置未完成。
@@ -616,7 +615,7 @@ export default function Orders() {
               </p>
               <p className="text-xs mt-1">
                 {orders.length === 0
-                  ? '点右上角「新建订单」记第一单，或灌入演示数据熟悉界面'
+                  ? '点右上角「新建订单」记第一单'
                   : hasFilter
                     ? '试试清空筛选'
                     : ''}
@@ -625,15 +624,6 @@ export default function Orders() {
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                   <Button size="sm" variant="primary" icon={PlusCircle} onClick={openNewOrder}>
                     新建订单
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      void seedDemoLedger()
-                    }}
-                  >
-                    灌入演示数据
                   </Button>
                 </div>
               ) : hasFilter ? (

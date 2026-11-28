@@ -24,7 +24,6 @@ import {
 } from '@/store/useOrdersStore'
 import { useNewOrderStore } from '@/store/useNewOrderStore'
 import { toastUndo, useToastStore } from '@/store/useToastStore'
-import { seedDemoLedger } from '@/lib/seed-demo'
 import { daysUntilLabel, workbench } from '@/domain/workbench'
 import { actionLabel, nextStatuses, payoutVoid, NO_PAYOUT } from '@/domain/status'
 import { cn } from '@/lib/utils'
@@ -391,15 +390,6 @@ export default function TodoPage() {
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                 <Button size="sm" variant="primary" icon={PlusCircle} onClick={openNew}>
                   新建订单
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    void seedDemoLedger()
-                  }}
-                >
-                  灌入演示账本
                 </Button>
               </div>
             </div>

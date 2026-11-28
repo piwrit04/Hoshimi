@@ -17,18 +17,14 @@ import { AuthModal } from '@/components/auth/AuthModal'
 import { useThemeStore, type ThemeMode } from '@/store/useThemeStore'
 import { useSetupStore } from '@/store/useSetupStore'
 import { useAuthStore } from '@/store/useAuthStore'
-import { useOrdersStore } from '@/store/useOrdersStore'
-import { useToastStore } from '@/store/useToastStore'
 
 const STEPS = [
   { id: 'welcome', title: '欢迎' },
   { id: 'appearance', title: '外观' },
   { id: 'cloud', title: '云同步' },
-  { id: 'demo', title: '演示数据' },
 ] as const
 
 type CloudChoice = 'yes' | 'skip' | null
-type DemoChoice = 'seed' | 'blank' | null
 
 export default function SetupWizard() {
   const navigate = useNavigate()
@@ -40,20 +36,12 @@ export default function SetupWizard() {
   const configured = useAuthStore((s) => s.configured)
   const user = useAuthStore((s) => s.user)
   const setSkipCloud = useAuthStore((s) => s.setSkipCloud)
-  const orderCount = useOrdersStore((s) => s.orders.length)
-  const customerCount = useOrdersStore((s) => s.customers.length)
-  const replaceSnapshot = useOrdersStore((s) => s.replaceSnapshot)
-  const addToast = useToastStore((s) => s.addToast)
-
-  const ledgerEmpty = orderCount === 0 && customerCount === 0
-
   const [step, setStep] = useState(0)
   const [cloudChoice, setCloudChoice] = useState<CloudChoice>(user ? 'yes' : null)
-  const [demoChoice, setDemoChoice] = useState<DemoChoice>(ledgerEmpty ? null : 'blank')
   const [authOpen, setAuthOpen] = useState(false)
   const [finishing, setFinishing] = useState(false)
 
-  /* 一旦进入引导页就抑制「有账本自动完成」，避免灌演示/重开后刷新被踢出 */
+  /* 一旦进入引导页就抑制「有账本自动完成」，避免重开后刷新被踢出 */
   useEffect(() => {
     armWizardSession()
   }, [armWizardSession])
@@ -64,12 +52,8 @@ export default function SetupWizard() {
       if (user) return true
       return cloudChoice !== null
     }
-    if (step === 3) {
-      if (!ledgerEmpty) return true
-      return demoChoice !== null
-    }
     return true
-  }, [step, configured, user, cloudChoice, ledgerEmpty, demoChoice])
+  }, [step, configured, user, cloudChoice])
 
   const slide = reduceMotion
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
@@ -85,12 +69,6 @@ export default function SetupWizard() {
     try {
       if (configured && cloudChoice === 'skip' && !user) {
         setSkipCloud(true)
-      }
-      if (ledgerEmpty && demoChoice === 'seed') {
-        const { buildFixtureSnapshot } = await import('@/domain/fixtures')
-        replaceSnapshot(buildFixtureSnapshot())
-        addToast({ type: 'success', message: '已灌入演示账本，可随时在设置里备份或清空' })
-        await new Promise((r) => setTimeout(r, 350))
       }
       completeSetup()
       navigate('/dashboard', { replace: true })
@@ -149,14 +127,6 @@ export default function SetupWizard() {
                     if (c === 'skip') setSkipCloud(true)
                   }}
                   onOpenAuth={() => setAuthOpen(true)}
-                />
-              )}
-              {step === 3 && (
-                <DemoStep
-                  ledgerEmpty={ledgerEmpty}
-                  orderCount={orderCount}
-                  choice={demoChoice}
-                  onChoice={setDemoChoice}
                 />
               )}
             </motion.div>
@@ -426,66 +396,6 @@ function CloudStep({
           <CloudOff size={22} className="text-muted-foreground" />
           <span className="font-semibold">仅本机</span>
           <span className="text-xs text-muted-foreground">稍后再说，不拦着用</span>
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function DemoStep({
-  ledgerEmpty,
-  orderCount,
-  choice,
-  onChoice,
-}: {
-  ledgerEmpty: boolean
-  orderCount: number
-  choice: DemoChoice
-  onChoice: (c: DemoChoice) => void
-}) {
-  if (!ledgerEmpty) {
-    return (
-      <div className="dd-setup__demo">
-        <h2 className="dd-setup__heading">
-          <Database size={22} className="text-brand" />
-          账本里已有数据
-        </h2>
-        <p className="dd-setup__copy">
-          当前约有 {orderCount} 单，重跑引导<strong>不会</strong>清空或覆盖它们。直接进入即可。
-        </p>
-        <div className="dd-setup__info-card">
-          <Database size={18} className="text-brand shrink-0" />
-          <p className="text-sm">保持现有账本</p>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="dd-setup__demo">
-      <h2 className="dd-setup__heading">
-        <Database size={22} className="text-brand" />
-        空账本要不要演示数据？
-      </h2>
-      <p className="dd-setup__copy">可选。演示单方便熟悉界面，之后可在设置里备份或换自己的数据。</p>
-      <div className="dd-setup__choice-grid">
-        <button
-          type="button"
-          className={cn('dd-setup__choice', choice === 'seed' && 'dd-setup__choice--active')}
-          onClick={() => onChoice('seed')}
-        >
-          <Sparkles size={22} className="text-brand" />
-          <span className="font-semibold">灌入演示数据</span>
-          <span className="text-xs text-muted-foreground">几位客户 + 示例订单</span>
-        </button>
-        <button
-          type="button"
-          className={cn('dd-setup__choice', choice === 'blank' && 'dd-setup__choice--active')}
-          onClick={() => onChoice('blank')}
-        >
-          <Database size={22} className="text-muted-foreground" />
-          <span className="font-semibold">从空白开始</span>
-          <span className="text-xs text-muted-foreground">自己记第一单</span>
         </button>
       </div>
     </div>

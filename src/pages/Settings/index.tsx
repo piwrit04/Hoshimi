@@ -73,7 +73,6 @@ export default function Settings() {
   const [importPlan, setImportPlan] = useState<ImportPlan | null>(null)
   const [importName, setImportName] = useState('')
   const [importReading, setImportReading] = useState(false)
-  const [updateHint, setUpdateHint] = useState<string | null>(null)
   const [settingsTab, setSettingsTab] = useState<'ledger' | 'system'>('ledger')
 
   const downloadBackup = () => {
@@ -494,28 +493,9 @@ export default function Settings() {
                   </SettingRow>
 
                   <SettingRow
-                    icon={RefreshCw}
-                    title="检查更新"
-                    description="桌面端自动更新将接入 electron-updater；当前为占位。网页版请刷新浏览器。"
-                  >
-                    <button
-                      type="button"
-                      className="btn-base btn-secondary btn--sm"
-                      onClick={() => {
-                        setUpdateHint('已是最新')
-                        addToast({ type: 'success', message: `当前已是最新版本 v${APP_VERSION}` })
-                        window.setTimeout(() => setUpdateHint(null), 2500)
-                      }}
-                    >
-                      <RefreshCw size={14} />
-                      {updateHint ?? '检查更新'}
-                    </button>
-                  </SettingRow>
-
-                  <SettingRow
                     icon={Info}
                     title="关于星笺"
-                    description="本地代肝订单管理 · 数据仅存本机"
+                    description="本地代肝订单管理 · 数据仅存本机。自动更新尚未接入。"
                   >
                     <span className="inline-flex h-6 items-center rounded-full bg-secondary px-2 text-xs font-medium text-muted-foreground tabular-nums">
                       v{APP_VERSION}

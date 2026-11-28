@@ -14,7 +14,7 @@ interface SetupState {
   suppressLedgerAutoComplete: boolean
   completeSetup: () => void
   reopenSetup: () => void
-  /** 引导页挂载时调用，防止灌演示数据后刷新被当成老用户跳过 */
+  /** 引导页挂载时调用，防止引导进行中刷新被当成老用户跳过 */
   armWizardSession: () => void
 }
 

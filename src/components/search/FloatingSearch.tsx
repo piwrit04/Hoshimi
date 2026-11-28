@@ -1,46 +1,43 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, X, GripHorizontal, Command, Boxes } from "lucide-react";
+import { Search, X, GripHorizontal, Command, ClipboardList, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSearchStore } from "@/store/useSearchStore";
-import type { Indexed } from "@/lib/componentSearch";
-import { COMPONENTS } from "@/pages/Components/registry";
-import { Link } from "react-router-dom";
+import { useOrdersStore } from "@/store/useOrdersStore";
+import { useNewOrderStore } from "@/store/useNewOrderStore";
+import { buildLedgerIndex, searchLedger, type LedgerSearchHit } from "@/lib/ledgerSearch";
+import { useNavigate } from "react-router-dom";
 
 /*
  * 全局搜索面板（Ctrl/⌘ + K）。
- *
- * 面板本体、拖拽、位置记忆、快捷键、过渡动画**整套来自工具箱的 FloatingSearch**。
- * 只换了一件事：搜的内容从「角色」改成「组件」（工具箱那份读角色数据）。
- * 结构、className、动效参数都没动。
+ * 搜订单号、客户昵称 / 联系方式、项目名，支持拼音。
  */
 export function FloatingSearch() {
   const { isOpen, closeSearch } = useSearchStore();
+  const navigate = useNavigate();
+  const openEdit = useNewOrderStore((s) => s.openEdit);
+  const orders = useOrdersStore((s) => s.orders);
+  const customers = useOrdersStore((s) => s.customers);
   const [position, setPosition] = useState({ x: window.innerWidth / 2 - 200, y: 100 });
   const [isDragging, setIsDragging] = useState(false);
   const [query, setQuery] = useState("");
   const dragStartRef = useRef({ x: 0, y: 0 });
   const windowRef = useRef<HTMLDivElement>(null);
 
-  /* 拼音库体积大：第一次打开面板时才加载，启动包不带它 */
-  const [engine, setEngine] = useState<{
-    index: Indexed[];
-    search: typeof import("@/lib/componentSearch").searchItems;
-  } | null>(null);
-  useEffect(() => {
-    if (!isOpen || engine) return;
-    let alive = true;
-    void import("@/lib/componentSearch").then((m) => {
-      if (alive) setEngine({ index: m.buildIndex(COMPONENTS), search: m.searchItems });
-    });
-    return () => {
-      alive = false;
-    };
-  }, [isOpen, engine]);
-  const results = useMemo(
-    () => (engine ? engine.search(engine.index, query, 8) : []),
-    [engine, query],
-  );
+  const index = useMemo(() => buildLedgerIndex(orders, customers), [orders, customers]);
+  const results = useMemo(() => searchLedger(index, query, 12), [index, query]);
+  const orderHits = results.filter((r) => r.kind === "order");
+  const customerHits = results.filter((r) => r.kind === "customer");
+
+  const openHit = (hit: LedgerSearchHit) => {
+    closeSearch();
+    if (hit.kind === "order") {
+      navigate("/orders");
+      openEdit(hit.id);
+    } else {
+      navigate(`/customers/${hit.id}`);
+    }
+  };
 
   /* 位置记忆 */
   useEffect(() => {
@@ -153,7 +150,7 @@ export function FloatingSearch() {
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="搜索组件（支持拼音）..."
+                  placeholder="搜索订单、客户（支持拼音）…"
                   className="w-full h-11 pl-10 pr-4 rounded-full bg-secondary/50 border border-transparent focus:bg-background focus:border-primary/50 focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:text-muted-foreground/70"
                 />
               </div>
@@ -164,32 +161,30 @@ export function FloatingSearch() {
               {query === "" ? (
                 <div className="p-8 text-center text-muted-foreground text-sm">
                   <Command className="mx-auto h-8 w-8 mb-3 opacity-20" />
-                  <p>输入关键词开始搜索</p>
+                  <p>输入订单号、客户昵称或项目名</p>
                 </div>
               ) : results.length > 0 ? (
-                <div className="space-y-1">
-                  <h4 className="px-2 py-1.5 text-xs font-medium text-muted-foreground">组件</h4>
-                  {results.map((item) => (
-                    <Link
-                      key={item.id}
-                      to={`/components#${item.anchor}`}
-                      onClick={closeSearch}
-                      className="flex h-11 items-center gap-3 px-3 rounded-full hover:bg-secondary transition-colors group"
-                    >
-                      <div className="size-7 rounded-md bg-secondary border border-border flex items-center justify-center">
-                        <Boxes size={16} className="text-muted-foreground group-hover:text-primary transition-colors" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="font-medium text-sm group-hover:text-primary transition-colors">{item.name}</div>
-                        <div className="text-xs text-muted-foreground">{item.sub}</div>
-                      </div>
-                      <div className="text-xs text-muted-foreground group-hover:text-primary/70">跳转</div>
-                    </Link>
-                  ))}
+                <div className="space-y-2">
+                  {customerHits.length > 0 ? (
+                    <div className="space-y-1">
+                      <h4 className="px-2 py-1.5 text-xs font-medium text-muted-foreground">客户</h4>
+                      {customerHits.map((item) => (
+                        <SearchHitRow key={`c-${item.id}`} item={item} icon="customer" onOpen={openHit} />
+                      ))}
+                    </div>
+                  ) : null}
+                  {orderHits.length > 0 ? (
+                    <div className="space-y-1">
+                      <h4 className="px-2 py-1.5 text-xs font-medium text-muted-foreground">订单</h4>
+                      {orderHits.map((item) => (
+                        <SearchHitRow key={`o-${item.id}`} item={item} icon="order" onOpen={openHit} />
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
               ) : (
                 <div className="p-8 text-center text-muted-foreground text-sm">
-                  <p>未找到相关结果</p>
+                  <p>未找到相关订单或客户</p>
                 </div>
               )}
             </div>
@@ -203,4 +198,32 @@ export function FloatingSearch() {
       )}
     </AnimatePresence>
   );
+}
+
+function SearchHitRow({
+  item,
+  icon,
+  onOpen,
+}: {
+  item: LedgerSearchHit
+  icon: "order" | "customer"
+  onOpen: (hit: LedgerSearchHit) => void
+}) {
+  const Icon = icon === "customer" ? Users : ClipboardList
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(item)}
+      className="flex w-full h-11 items-center gap-3 px-3 rounded-full hover:bg-secondary transition-colors group text-left"
+    >
+      <div className="size-7 rounded-md bg-secondary border border-border flex items-center justify-center shrink-0">
+        <Icon size={16} className="text-muted-foreground group-hover:text-primary transition-colors" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="font-medium text-sm group-hover:text-primary transition-colors truncate">{item.title}</div>
+        <div className="text-xs text-muted-foreground truncate">{item.sub}</div>
+      </div>
+      <div className="text-xs text-muted-foreground group-hover:text-primary/70 shrink-0">打开</div>
+    </button>
+  )
 }

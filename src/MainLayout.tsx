@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { TitleBar } from "@/components/layout/TitleBar";
+import { getAppScrollRoot } from "@/lib/scroll-root";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { AppWallpaper } from "@/components/layout/AppWallpaper";
 import { ToastContainer } from "@/components/ui/Toast";
@@ -32,6 +33,11 @@ export default function MainLayout() {
     return () => mql.removeEventListener("change", onChange);
   }, []);
   const instant = reduceMotion === true || prefersReduce;
+
+  useEffect(() => {
+    const root = getAppScrollRoot();
+    if (root) root.scrollTop = 0;
+  }, [location.pathname]);
 
   return (
     <div className="l2g-shell relative h-screen w-screen flex overflow-hidden text-foreground font-sans transition-colors duration-300">

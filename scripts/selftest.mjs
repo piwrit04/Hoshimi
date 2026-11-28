@@ -806,6 +806,32 @@ try {
     assert(back.kind === 'custody' && back.name === '托管改', 'updateCategory kind+name')
   }
 
+  // --- ledger search (orders + customers, pinyin) ---
+  const ledgerSearch = await server.ssrLoadModule('/src/lib/ledgerSearch.ts')
+  const searchSnap = fixtures.buildFixtureSnapshot(when)
+  const idx = ledgerSearch.buildLedgerIndex(searchSnap.orders, searchSnap.customers)
+  const yg = ledgerSearch.searchLedger(idx, '月光')
+  assert(
+    yg.some((h) => h.kind === 'order' && h.sub.includes('月光当铺')),
+    'search 月光 finds 月光当铺 order',
+  )
+  const tao = ledgerSearch.searchLedger(idx, '桃桃')
+  assert(
+    tao.some((h) => h.kind === 'customer' && h.title === '桃桃'),
+    'search 桃桃 finds customer',
+  )
+  assert(
+    tao.some((h) => h.kind === 'order' && h.title.includes('桃桃')),
+    'search 桃桃 also finds their orders',
+  )
+  const py = ledgerSearch.searchLedger(idx, 'yueguang')
+  assert(
+    py.some((h) => h.kind === 'order' && h.sub.includes('月光当铺')),
+    'pinyin yueguang finds 月光当铺',
+  )
+  const miss = ledgerSearch.searchLedger(idx, '组件库按钮')
+  assert(miss.length === 0, 'ledger search does not return component-library hits')
+
   if (failed) {
     console.error(`\n${failed} failed`)
   } else {

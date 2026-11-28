@@ -1,10 +1,9 @@
-import { Minus, X, Search, Bell, Github, Moon, Sun } from 'lucide-react';
+import { Minus, X, Search, Github, Moon, Sun } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSearchStore } from '@/store/useSearchStore';
 import { useThemeStore } from '@/store/useThemeStore';
 import { useProfileStore, profileInitial } from '@/store/useProfileStore';
 import { Avatar } from '@/components/ui/data';
-import { useState } from 'react';
 import { Tooltip } from '@/components/ui/Tooltip';
 
 interface TitleBarProps {
@@ -20,8 +19,6 @@ export function TitleBar({ className }: TitleBarProps) {
   const nickname = useProfileStore((s) => s.nickname);
   const avatarHue = useProfileStore((s) => s.avatarHue);
   const openDrawer = useProfileStore((s) => s.openDrawer);
-  const [showAnnouncement, setShowAnnouncement] = useState(false);
-
   const handleMinimize = () => {
     window.ipcRenderer.send('window-minimize');
   };
@@ -82,20 +79,6 @@ export function TitleBar({ className }: TitleBarProps) {
 
       {/* Right: Toolbar & Window Controls */}
       <div className="flex items-center gap-2 ml-auto no-drag">
-        <Tooltip content="公告" position="bottom">
-          <button
-            onClick={() => setShowAnnouncement(!showAnnouncement)}
-            className={cn(
-              "h-8 w-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              showAnnouncement && "text-primary bg-primary/10"
-            )}
-            type="button"
-            aria-label="公告"
-          >
-            <Bell size={16} aria-hidden="true" />
-          </button>
-        </Tooltip>
-
         <Tooltip content="项目主页" position="bottom">
           <a
             href={REPO_URL}

@@ -328,3 +328,19 @@ npm run dev            # 或 npm run preview
 - 弹层 Esc / 锁滚动：走 `pushOverlay`（`src/lib/overlay-stack.ts`），不要各自监听 Esc + 只锁 `body`。
 - 滚动根：`getAppScrollRoot()`；`data-scroll-root` 在 Scrollbar **viewport** 上。
 - 登记表改状态时同步改 `registry.ts` + 对应 `sections/*` demo。
+
+## 11. 不要再灌演示账本
+
+用户已要求去掉「灌入演示数据 / 添加演示数据」。不要在引导、设置、订单/客户/待办空态，或任何用户能点到的地方加回这个入口。
+
+- `src/domain/fixtures.ts` 只给 `npm run selftest` 和截图脚本用，**不要**在运行中的账本上调用 `buildFixtureSnapshot` / `seedDemoLedger`。
+- 顶栏搜索必须搜订单和客户，不能搜组件库。
+- 没有真实公告系统时，不要放一个点了没面板的铃铛。
+- 设置里不要做假的「检查更新」（点了却提示已是最新）。
+- 换页时要把 `getAppScrollRoot()` 滚回顶部，避免客户/设置标题被顶栏挡住。
+- 交差前跑通 `npm run typecheck`、`npm run build`、`npm run selftest`，界面改动附截图。
+
+| 规则 | 由什么拦住 |
+|---|---|
+| 交差前跑通测试，附截图 | `npm run typecheck` / `build` / `selftest` + 浏览器截图 |
+| 不要再加「灌入演示数据」入口 | 用户可见文案不得出现该短语；fixtures 仅供自测 |
