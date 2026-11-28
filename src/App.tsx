@@ -13,6 +13,7 @@ import Customers from "@/pages/Customers";
 import Todo from "@/pages/Todo";
 import NotFound from "@/pages/NotFound";
 import SetupWizard from "@/pages/Setup/SetupWizard";
+import { ComponentsPreviewShell } from "@/pages/Components/PreviewShell";
 
 /* 组件预览体积大且只在开发时看：按需加载，主包更小、启动更快 */
 const ComponentsPage = lazy(() => import("@/pages/Components"));
@@ -94,7 +95,7 @@ export function App() {
               <Route
                 path="/components"
                 element={
-                  <Suspense fallback={null}>
+                  <Suspense fallback={<ComponentsPreviewShell />}>
                     <ComponentsPage />
                   </Suspense>
                 }
