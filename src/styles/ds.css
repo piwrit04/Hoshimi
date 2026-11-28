@@ -170,6 +170,8 @@
   min-height: 80px;
   padding: 8px 12px;
   line-height: 20px;
+  /* 多行框不用胶囊：999px 会变成水滴形，难编辑 */
+  border-radius: var(--radius-md);
 }
 .dd-control-wrap--prefix > .dd-control { padding-left: 32px; }
 .dd-control-wrap--suffix > .dd-control { padding-right: 32px; }
@@ -1156,7 +1158,7 @@
   gap: 4px;
   align-items: center;
   padding: 4px;
-  background: hsl(var(--muted) / 0.1);
+  background: hsl(var(--muted) / 0.18);
   border-radius: var(--radius-lg);
   flex-shrink: 0;
 }
@@ -1165,8 +1167,8 @@
   height: 34px;
   padding: 0 16px;
   border-radius: calc(var(--radius-lg) - 2px);
-  border: 1px solid transparent;
-  background: transparent;
+  border: 1px solid hsl(var(--border) / 0.9);
+  background: hsl(var(--muted) / 0.42);
   color: hsl(var(--foreground) / 0.6);
   font-size: 0.875rem;
   font-weight: 500;
@@ -1176,7 +1178,7 @@
 .l2g-seg__btn:hover,
 .l2g-seg button:hover {
   color: hsl(var(--foreground) / 0.85);
-  background: hsl(var(--muted) / 0.2);
+  background: hsl(var(--muted) / 0.58);
 }
 /* 激活态 B：浅粉底 + 粉字 + 细粉边（非实心粉底） */
 .l2g-seg__btn--on,
@@ -1197,10 +1199,13 @@
 :root[data-theme="light"] .l2g-seg__btn,
 :root[data-theme="light"] .l2g-seg button {
   color: hsl(var(--foreground) / 0.6);
+  background: #e6e8ee;
+  border-color: #d0d3dc;
 }
 :root[data-theme="light"] .l2g-seg__btn:hover,
 :root[data-theme="light"] .l2g-seg button:hover {
   color: hsl(var(--foreground) / 0.85);
+  background: #d8dbe3;
 }
 :root[data-theme="light"] .l2g-seg__btn--on,
 :root[data-theme="light"] .l2g-seg button.active,
@@ -1297,6 +1302,8 @@
   width: 100%;
   max-width: none;
   overflow-x: auto;
+  container-type: inline-size;
+  container-name: orders-table;
 }
 .l2g-table .dd-table {
   width: 100%;
@@ -1430,6 +1437,54 @@
 .l2g-table .dd-cell-dual__due {
   margin-top: 0;
   flex-shrink: 0;
+}
+
+/* 侧栏展开时主区变窄：订单号等主列必须读完，不要靠收窄侧栏腾宽 */
+.l2g-table .dd-table th[data-col="orderNo"],
+.l2g-table .dd-table td[data-col="orderNo"] {
+  overflow: visible;
+  text-overflow: unset;
+  min-width: 9.5rem;
+}
+.l2g-table .dd-order-no {
+  overflow: visible;
+  text-overflow: unset;
+  max-width: none;
+}
+.l2g-table .dd-cell-dual__top,
+.l2g-table .dd-cell-dual__bot {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+.l2g-table .dd-cell-dual__top .truncate,
+.l2g-table .dd-cell-dual__bot .truncate,
+.l2g-table .dd-cell-dual__title {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+}
+
+@container orders-table (max-width: 980px) {
+  .l2g-table .dd-table col[data-col="platform"],
+  .l2g-table .dd-table th[data-col="platform"],
+  .l2g-table .dd-table td[data-col="platform"] {
+    display: none;
+    width: 0;
+  }
+  .l2g-table .dd-table th,
+  .l2g-table .dd-table td {
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+  }
+}
+
+@container orders-table (max-width: 800px) {
+  .l2g-table .dd-table col[data-col="dates"],
+  .l2g-table .dd-table th[data-col="dates"],
+  .l2g-table .dd-table td[data-col="dates"] {
+    display: none;
+    width: 0;
+  }
 }
 
 /* ===== 工作台壳（第一视觉稿）===== */

@@ -24,6 +24,20 @@ export const DEFAULT_GAME_ID = 'game-nte'
 export const DEFAULT_GAME_NAME = '异环'
 export const DEFAULT_PREFIX = 'NTE'
 
+/** 给用户看的游戏名：只用 name，不拼接 version（如 1.0）。匹配仍用 id。 */
+export function displayGameName(game: { name: string }): string {
+  return game.name
+}
+
+/** 明细行可展示的目录说明：去掉「含：…」包套列表，避免挤占编辑位。目录数据本身保留。 */
+export function visibleCatalogLineNote(note: string): string {
+  return note
+    .split(' · ')
+    .map((part) => part.trim())
+    .filter((part) => part && !part.startsWith('含：') && !part.startsWith('含:'))
+    .join(' · ')
+}
+
 /** 种子用的分类名 → 项目名（与旧静态 CATALOG 一致） */
 const SEED_CATS: { code: string; name: string; kind: CatalogKind; products: string[] }[] = [
   { code: 'A', name: '全收集', kind: 'normal', products: ['1.0版本全收集', '1.1版本全收集', '1.3版本全收集', '谕石全收集', '赠礼全收集', '异闻录全收集'] },

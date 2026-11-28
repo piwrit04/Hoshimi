@@ -344,3 +344,7 @@ npm run dev            # 或 npm run preview
 |---|---|
 | 交差前跑通测试，附截图 | `npm run typecheck` / `build` / `selftest` + 浏览器截图 |
 | 不要再加「灌入演示数据」入口 | 用户可见文案不得出现该短语；fixtures 仅供自测 |
+| 游戏展示名不带版本号 | `displayGameName()` + `selftest` |
+| 明细行不展示「含：」包套说明 | `visibleCatalogLineNote()` + `selftest`；说明留在目录数据 |
+| 多行备注不用胶囊圆角 | `.dd-control--textarea` 用 `--radius-md` |
+| 侧栏展开时订单号等主列要读完 | 列最小宽 + 容器查询收起次要列；不要靠收窄侧栏 |

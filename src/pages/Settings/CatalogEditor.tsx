@@ -9,6 +9,7 @@ import { useOrdersStore } from '@/store/useOrdersStore'
 import { useToastStore } from '@/store/useToastStore'
 import {
   categoriesOf,
+  displayGameName,
   primaryGameId,
   productsOfCategory,
   serversOf,
@@ -109,7 +110,7 @@ export function CatalogEditor() {
           }}
           options={sorted.map((g) => ({
             value: g.id,
-            label: g.version ? `${g.name} ${g.version}` : g.name,
+            label: displayGameName(g),
           }))}
         />
         </div>

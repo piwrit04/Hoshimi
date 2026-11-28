@@ -49,6 +49,22 @@ try {
   assert(lanyuan.games[0]?.orderPrefix === 'LXY', 'lanyuan prefix LXY')
   assert(lanyuan.games[0]?.version === '1.0', 'lanyuan version 1.0')
   assert(
+    catalog.displayGameName(lanyuan.games[0]) === '蓝色星原：旅谣',
+    'displayGameName omits 1.0',
+  )
+  assert(
+    catalog.displayGameName({ name: '异环', version: '2.0' }) === '异环',
+    'displayGameName leaves 异环 unchanged',
+  )
+  assert(
+    catalog.visibleCatalogLineNote('含：跑图必备奇波 / 阵容简单养成 / 当天体力清空') === '',
+    'hides 含： include notes from line items',
+  )
+  assert(
+    catalog.visibleCatalogLineNote('含：跑图必备奇波 / 阵容简单养成 · 元/月；日常') === '元/月；日常',
+    'keeps non-include catalog notes',
+  )
+  assert(
     lanyuan.servers.length === 1 && lanyuan.servers[0].name === '官服',
     'lanyuan official server only',
   )

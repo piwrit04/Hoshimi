@@ -147,7 +147,7 @@ export function DataTable<T>({
         <colgroup>
           {selectable && <col style={{ width: 44 }} />}
           {columns.map((col) => (
-            <col key={col.key} style={col.width ? { width: col.width } : undefined} />
+            <col key={col.key} style={col.width ? { width: col.width } : undefined} data-col={col.key} />
           ))}
         </colgroup>
         <thead>
@@ -168,7 +168,7 @@ export function DataTable<T>({
               </th>
             )}
             {columns.map((col) => (
-              <th key={col.key} className={cn(alignClass(col.align), col.headerClassName)}>
+              <th key={col.key} className={cn(alignClass(col.align), col.headerClassName)} data-col={col.key}>
                 {col.sortable ? (
                   <span
                     className="dd-table__sort"
@@ -258,6 +258,7 @@ export function DataTable<T>({
                         emphasisClass(col.emphasis),
                         col.className,
                       )}
+                      data-col={col.key}
                     >
                       {col.render
                         ? col.render(row, i)

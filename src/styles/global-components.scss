@@ -68,6 +68,7 @@
     min-height: 96px;
     padding: 10px var(--space-4);
     line-height: 1.6;
+    border-radius: var(--radius-md);
   }
 
   /* 控件容器：用于把前后缀图标塞进输入框内部 */
@@ -1501,6 +1502,7 @@
   /* compact row cards: 分类·项目 one line, price right-anchored */
   .dd-order-line {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
     min-height: 48px;
@@ -1549,6 +1551,12 @@
   .dd-order-line__price > .dd-field {
     flex: 1;
     min-width: 0;
+  }
+  .dd-order-line__note {
+    flex: 1 0 100%;
+    margin: 0;
+    min-width: 0;
+    color: hsl(var(--muted-foreground));
   }
   .dd-order-lines__total {
     display: flex;

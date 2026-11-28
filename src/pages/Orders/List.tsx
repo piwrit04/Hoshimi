@@ -339,7 +339,7 @@ export default function Orders() {
       {
         key: 'orderNo',
         title: '订单号',
-        width: '11%',
+        width: '15%',
         align: 'center',
         emphasis: 'secondary',
         render: (r) => (
@@ -349,7 +349,7 @@ export default function Orders() {
       {
         key: 'customer',
         title: '客户',
-        width: '13%',
+        width: '15%',
         align: 'center',
         emphasis: 'primary',
         render: (r) => <OrderCustomerCell order={r} />,
@@ -357,14 +357,14 @@ export default function Orders() {
       {
         key: 'content',
         title: '订单内容',
-        width: '16%',
+        width: '20%',
         align: 'center',
         render: (r) => <OrderContentCell order={r} games={games} />,
       },
       {
         key: 'platform',
         title: '下单平台',
-        width: '10%',
+        width: '8%',
         align: 'center',
         render: (r) => <OrderPlatformCell order={r} />,
       },
@@ -380,7 +380,7 @@ export default function Orders() {
       {
         key: 'dates',
         title: '下单 · 完单',
-        width: '14%',
+        width: '12%',
         align: 'center',
         render: (r) => <OrderDatesCell order={r} />,
       },
@@ -395,7 +395,7 @@ export default function Orders() {
       {
         key: 'actions',
         title: '操作',
-        width: '13%',
+        width: '11%',
         align: 'center',
         render: (r) => (
           <OrderRowActions order={r} onMove={move} onEdit={() => openEdit(r.id)} />
@@ -769,13 +769,13 @@ function OrderContentCell({
         {order.type === '托管' ? (
           <span className="font-semibold text-foreground">托管</span>
         ) : (
-          <span className="truncate" title={game}>
+          <span title={game}>
             {game}
           </span>
         )}
       </div>
       <div className="dd-cell-dual__bot" title={botTitle}>
-        <span className="truncate">{project}</span>
+        <span>{project}</span>
         {due ? <span className={cn('dd-cell-dual__due', dueClass)}>{due}</span> : null}
       </div>
     </div>
@@ -787,6 +787,7 @@ function OrderNoCell({ order, onOpen }: { order: Order; onOpen: () => void }) {
     <button
       type="button"
       className="dd-order-no dd-order-no--always"
+      title={order.orderNo}
       onClick={(e) => {
         e.stopPropagation()
         onOpen()

@@ -29,11 +29,13 @@ import {
 } from '@/domain/money'
 import {
   categoriesForOrderType,
+  displayGameName,
   productsForOrderType,
   productsOfCategory,
   primaryGameId,
   serversOf,
   sortedGames,
+  visibleCatalogLineNote,
 } from '@/domain/catalog'
 import type { SettleKind } from '@/domain/order'
 import { isTerminal, payoutVoid, NO_PAYOUT } from '@/domain/status'
@@ -242,6 +244,8 @@ function Inner({
       : undefined
     return [cat?.note, hit?.note].filter(Boolean).join(' · ')
   }
+
+  const lineNoteShown = (line: Line) => visibleCatalogLineNote(lineNote(line))
 
   const addLine = () =>
     setLines((ls) => [...ls, { key: Date.now(), category: '', product: '', price: '' }])
@@ -641,7 +645,7 @@ function Inner({
                 }}
                 options={gamesSorted.map((g) => ({
                   value: g.id,
-                  label: g.version ? `${g.name} ${g.version}` : g.name,
+                  label: displayGameName(g),
                   hint: `单号前缀 ${g.orderPrefix}`,
                 }))}
               />
@@ -761,7 +765,7 @@ function Inner({
             ) : null}
             <div className="dd-order-lines">
               {lines.map((line, i) => (
-                <div key={line.key} className="dd-order-line">
+                <div key={line.key} className="dd-order-line" title={lineNote(line) || undefined}>
                   <div className="dd-order-line__main">
                     <FormSelect
                       placeholder="分类"
@@ -814,7 +818,9 @@ function Inner({
                       aria-label="移除"
                     />
                   </div>
-                  {lineNote(line) ? <p className="ds-caption dd-order-line__note">{lineNote(line)}</p> : null}
+                  {lineNoteShown(line) ? (
+                    <p className="ds-caption dd-order-line__note">{lineNoteShown(line)}</p>
+                  ) : null}
                 </div>
               ))}
             </div>
