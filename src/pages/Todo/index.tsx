@@ -366,7 +366,7 @@ export default function TodoPage() {
 
   return (
     <div className="ds-page--console">
-      <div className="l2g-orders-head ds-rise">
+      <div className="l2g-orders-head">
         <div className="l2g-orders-head__title-group">
           <h1 className="l2g-orders-head__title title">待办</h1>
           <p className="l2g-orders-head__sub subtitle">{meta}</p>

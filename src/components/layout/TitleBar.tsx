@@ -55,30 +55,28 @@ export function TitleBar({ className }: TitleBarProps) {
   return (
     <div
       className={cn(
-        "h-full w-full flex items-center justify-between px-4 drag-region",
+        "h-full w-full flex items-center gap-3 px-4 drag-region",
         className
       )}
     >
-      {/* Center: Global Search Trigger - Fixed to Window Center */}
-      <div className="fixed left-1/2 top-[28px] -translate-x-1/2 -translate-y-1/2 z-50 no-drag">
+      {/* 搜索跟文档流走，避免定宽 + 裁切把占位符切成半个字 */}
+      <div className="l2g-title-search flex-1 flex justify-center min-w-0 no-drag">
         <button
           type="button"
           onClick={openSearch}
           aria-label="搜索订单、客户"
-          className="flex h-9 items-center gap-2 px-3 rounded-full bg-background border border-border hover:border-brand/40 focus:border-brand focus:ring-2 focus:ring-brand/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 transition-colors group text-sm w-80"
+          className="l2g-title-search__btn flex h-9 items-center gap-2 px-3 rounded-full bg-background border border-border hover:border-brand/40 focus:border-brand focus:ring-2 focus:ring-brand/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 transition-colors group text-sm"
         >
-          <div className="flex items-center gap-2">
-            <Search size={14} aria-hidden="true" className="text-muted-foreground group-hover:text-primary group-focus:text-primary transition-colors" />
-            <span className="text-sm text-muted-foreground">搜索订单、客户…</span>
-          </div>
-          <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded-full border border-border bg-secondary px-1.5 font-sans text-[10px] font-medium text-muted-foreground opacity-100 ml-auto">
+          <Search size={14} aria-hidden="true" className="text-muted-foreground group-hover:text-primary group-focus:text-primary transition-colors shrink-0" />
+          <span className="l2g-title-search__ph text-sm text-muted-foreground whitespace-nowrap">搜索订单、客户</span>
+          <kbd className="l2g-title-search__kbd pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded-full border border-border bg-secondary px-1.5 font-sans text-[10px] font-medium text-muted-foreground opacity-100 ml-auto shrink-0">
             <span className="text-[10px]">Ctrl</span>K
           </kbd>
         </button>
       </div>
 
       {/* Right: Toolbar & Window Controls */}
-      <div className="flex items-center gap-2 ml-auto no-drag">
+      <div className="flex items-center gap-2 shrink-0 no-drag">
         <Tooltip content="项目主页" position="bottom">
           <a
             href={REPO_URL}

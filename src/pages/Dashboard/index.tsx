@@ -134,7 +134,7 @@ export default function Dashboard() {
 
   return (
     <div className="ds-page--console l2g-dash l2g-workbench">
-      <div className="l2g-orders-head ds-rise">
+      <div className="l2g-orders-head">
         <div className="l2g-orders-head__title-group">
           <h1 className="l2g-orders-head__title title text-balance">{m.hello}</h1>
           <p className="l2g-orders-head__sub subtitle">
@@ -154,7 +154,7 @@ export default function Dashboard() {
       </div>
 
       {/* Shopify：主数字 + 次级指标条（不是等权小卡网格） */}
-      <section className="l2g-workbench__hero ds-rise" aria-label="本月概览">
+      <section className="l2g-workbench__hero" aria-label="本月概览">
         <div className="l2g-workbench__hero-main">
           <p className="l2g-workbench__hero-label">本月到手</p>
           <p className="l2g-workbench__hero-value dd-money-gold tabular-nums">
@@ -195,7 +195,7 @@ export default function Dashboard() {
         </nav>
       </section>
 
-      <section className="l2g-workbench__focus ds-rise" aria-label="待办订单">
+      <section className="l2g-workbench__focus" aria-label="待办订单">
         <div className="l2g-workbench__focus-head">
           <div className="min-w-0">
             <h2 className="l2g-workbench__focus-title">待办订单</h2>
@@ -248,13 +248,18 @@ export default function Dashboard() {
                     </span>
                   </h3>
                 ) : null}
-                <ul className="l2g-workbench__card-row">
+                <ul className="l2g-workbench__list">
                   {section.items.map(({ kind, order: o }) => {
                     const key = `${kind}-${o.id}`
                     const canComplete = o.status === '待处理' || o.status === '进行中'
+                    const sub = [o.contact, orderTitle(o)].filter(Boolean).join(' · ')
                     return (
-                      <li key={key} className="l2g-workbench__card">
-                        <div className="l2g-workbench__card-head">
+                      <li key={key} className="l2g-workbench__row">
+                        <button
+                          type="button"
+                          className="l2g-workbench__row-main"
+                          onClick={() => openEdit(o.id)}
+                        >
                           <span
                             className={cn(
                               'l2g-workbench__row-dot',
@@ -264,18 +269,16 @@ export default function Dashboard() {
                             )}
                             aria-hidden="true"
                           />
-                          <p className="l2g-workbench__card-title">
-                            <span className="l2g-workbench__card-name">
+                          <span className="l2g-workbench__row-copy min-w-0 flex-1">
+                            <span className="l2g-workbench__row-title">
                               {o.nickname || '未命名'}
                             </span>
-                            {o.contact ? (
-                              <span className="l2g-workbench__card-contact" translate="no">
-                                {o.contact}
+                            {sub ? (
+                              <span className="l2g-workbench__row-sub" translate="no">
+                                {sub}
                               </span>
                             ) : null}
-                          </p>
-                        </div>
-                        <div className="l2g-workbench__card-tags">
+                          </span>
                           <Tag tone={statusTone[o.status]} className="l2g-workbench__tag">
                             {o.status}
                           </Tag>
@@ -286,34 +289,31 @@ export default function Dashboard() {
                           ) : (
                             <span className="l2g-workbench__row-kind">催单</span>
                           )}
-                        </div>
-                        <p className="l2g-workbench__card-sub">{orderTitle(o)}</p>
-                        <div className="l2g-workbench__card-foot">
-                          <p className="l2g-workbench__card-amount dd-money-gold tabular-nums">
+                          <span className="l2g-workbench__row-amount dd-money-gold tabular-nums">
                             {yuan2(o.amount)}
-                          </p>
-                          <div className="l2g-workbench__card-actions">
+                          </span>
+                        </button>
+                        <div className="l2g-workbench__row-actions l2g-workbench__row-actions--solid">
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            icon={PanelRightOpen}
+                            iconOnly
+                            onClick={() => openEdit(o.id)}
+                            aria-label="打开"
+                            title="打开"
+                          />
+                          {canComplete ? (
                             <Button
-                              variant="primary"
+                              variant="secondary"
                               size="sm"
-                              icon={PanelRightOpen}
+                              icon={CheckCircle2}
                               iconOnly
-                              onClick={() => openEdit(o.id)}
-                              aria-label="打开"
-                              title="打开"
+                              onClick={() => onComplete(o.id)}
+                              aria-label="标完成"
+                              title="标完成"
                             />
-                            {canComplete ? (
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                icon={CheckCircle2}
-                                iconOnly
-                                onClick={() => onComplete(o.id)}
-                                aria-label="标完成"
-                                title="标完成"
-                              />
-                            ) : null}
-                          </div>
+                          ) : null}
                         </div>
                       </li>
                     )

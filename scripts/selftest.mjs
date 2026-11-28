@@ -498,6 +498,53 @@ try {
   const noOffset = workbench.workbench(demo.orders, { expiryOffsets: [] }, '', when)
   assert(noOffset.threshold === 7, 'empty offsets still remind within 7d')
 
+  const normalOpen = demo.orders.find((o) => o.type === '普通' && (o.status === '待处理' || o.status === '进行中'))
+  assert(normalOpen, 'fixture has an open normal order to clone')
+  const todayInProgress = {
+    ...normalOpen,
+    id: 'qa-chase-today',
+    orderNo: 'QA-TODAY',
+    status: '进行中',
+    createdAt: '2026-10-10T15:00:00+08:00',
+    completedAt: null,
+  }
+  const todayWaiting = {
+    ...normalOpen,
+    id: 'qa-chase-today-wait',
+    orderNo: 'QA-TODAY-W',
+    status: '待处理',
+    createdAt: '2026-10-10T09:00:00+08:00',
+    completedAt: null,
+  }
+  const yesterdayInProgress = {
+    ...normalOpen,
+    id: 'qa-chase-yday',
+    orderNo: 'QA-YDAY',
+    status: '进行中',
+    createdAt: '2026-10-09T09:00:00+08:00',
+    completedAt: null,
+  }
+  assert(
+    workbench.workbench([todayInProgress], demo.settings, '', when).chaseCount === 0,
+    'same-day 进行中 is not 催单',
+  )
+  assert(
+    workbench.workbench([todayWaiting], demo.settings, '', when).chaseCount === 0,
+    'same-day 待处理 is not 催单',
+  )
+  assert(
+    workbench.workbench([yesterdayInProgress], demo.settings, '', when).chaseCount === 1,
+    'previous-day 进行中 is 催单',
+  )
+  const mixedChase = workbench.workbench(
+    [todayInProgress, yesterdayInProgress],
+    demo.settings,
+    '',
+    when,
+  )
+  assert(mixedChase.chaseCount === 1, 'today + yesterday → only yesterday is 催单')
+  assert(mixedChase.openNormal.every((o) => o.id === 'qa-chase-yday'), 'openNormal lists only chase orders')
+
   const dayTrend = dashboard.incomeTrend(demo, 'day', when)
   const tip = dashboard.incomeSmartTip(dash.kpis, dayTrend)
   assert(tip && typeof tip.text === 'string' && tip.text.length > 4, `incomeSmartTip text: ${tip?.text}`)

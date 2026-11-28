@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   ChevronLeft,
@@ -305,7 +304,7 @@ function CustomerList() {
 
   return (
     <div className="ds-page--console">
-      <div className="l2g-orders-head ds-rise">
+      <div className="l2g-orders-head">
         <div className="l2g-orders-head__title-group">
           <h1 className="l2g-orders-head__title title">客户</h1>
           <p className="l2g-orders-head__sub subtitle">
@@ -558,7 +557,6 @@ function CustomerDetail({ id }: { id: string }) {
   const mergeFromQuery = searchParams.get('merge') ?? ''
   const [mergeTarget, setMergeTarget] = useState(mergeFromQuery)
   const [mergeOpen, setMergeOpen] = useState(false)
-  const reduceMotion = useReducedMotion()
   const mergeHintCustomer = useMemo(
     () => (mergeFromQuery ? allCustomers.find((c) => c.id === mergeFromQuery) : undefined),
     [allCustomers, mergeFromQuery],
@@ -693,7 +691,7 @@ function CustomerDetail({ id }: { id: string }) {
   if (!customer || customer.mergedIntoId) {
     return (
       <div className="ds-page--console">
-        <div className="l2g-orders-head ds-rise">
+        <div className="l2g-orders-head">
           <div className="l2g-orders-head__title-group">
             <h1 className="l2g-orders-head__title title">客户不存在</h1>
             <p className="l2g-orders-head__sub subtitle">可能已合并或删除</p>
@@ -770,7 +768,7 @@ function CustomerDetail({ id }: { id: string }) {
 
   return (
     <div className="ds-page--console">
-      <div className="l2g-orders-head ds-rise">
+      <div className="l2g-orders-head">
         <div className="l2g-orders-head__title-group min-w-0">
           <div className="flex min-w-0 items-center gap-3">
             <Button
@@ -853,7 +851,7 @@ function CustomerDetail({ id }: { id: string }) {
         </div>
       ) : null}
 
-      <div className={reduceMotion ? undefined : 'ds-rise'}>
+      <div>
         <div className="mb-2 flex items-baseline justify-between gap-2 px-0.5">
           <h2 className="text-sm font-semibold text-foreground">订单记录</h2>
           <span className="ds-caption">{sorted.length} 单</span>

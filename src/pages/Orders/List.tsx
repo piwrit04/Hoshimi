@@ -8,7 +8,6 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/Button'
 import { DataTable, Tag, type DataTableColumn } from '@/components/ui/data'
 import { Modal } from '@/components/ui/Modal'
@@ -119,11 +118,6 @@ const ordersListState: OrdersListState = {
 
 function writeListState(partial: Partial<OrdersListState>) {
   Object.assign(ordersListState, partial)
-}
-
-const fade = {
-  initial: { opacity: 0, y: 6 },
-  animate: { opacity: 1, y: 0 },
 }
 
 export default function Orders() {
@@ -454,7 +448,7 @@ export default function Orders() {
 
   return (
     <div className="ds-page--console">
-      <div className="l2g-orders-head ds-rise">
+      <div className="l2g-orders-head">
         <div className="l2g-orders-head__title-group">
           <h1 className="l2g-orders-head__title title">订单管理</h1>
           <p className="l2g-orders-head__sub subtitle">
@@ -470,11 +464,7 @@ export default function Orders() {
         </div>
       </div>
 
-      <motion.div
-        {...fade}
-        transition={{ duration: 0.22 }}
-        className="l2g-filter-bar"
-      >
+      <div className="l2g-filter-bar">
         <div className="l2g-seg" role="tablist" aria-label="订单类型">
           {TYPES.map((t) => (
             <button
@@ -534,14 +524,14 @@ export default function Orders() {
               重置
             </Button>
           ) : null}
-          <div className="relative w-64" data-page-search>
+          <div className="relative l2g-page-search" data-page-search>
             <Search
               size={16}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
             <input
               className="dd-control w-full !pl-9 !pr-8"
-              placeholder="搜索单号 / 客户 / 项目…"
+              placeholder="搜索单号、客户、项目"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -562,7 +552,7 @@ export default function Orders() {
             正在搜索：{search.trim()} · 显示 {rows.length} / {orders.length} 单
           </p>
         ) : null}
-      </motion.div>
+      </div>
 
       {selectedKeys.length > 0 ? (
         <div className="ds-toolbar items-center">
@@ -591,11 +581,7 @@ export default function Orders() {
         </div>
       ) : null}
 
-      <motion.div
-        {...fade}
-        transition={{ duration: 0.25, delay: 0.04 }}
-        className="table-container l2g-table"
-      >
+      <div className="table-container l2g-table">
         <DataTable
           columns={columns}
           data={rows}
@@ -634,7 +620,7 @@ export default function Orders() {
             </div>
           }
         />
-      </motion.div>
+      </div>
 
       <Modal
         isOpen={Boolean(reasonDialog)}

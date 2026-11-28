@@ -7,7 +7,7 @@ export default function NotFound() {
   const openSearch = useSearchStore((s) => s.openSearch)
   return (
     <div className="flex min-h-[calc(100vh-56px)] items-center justify-center p-8">
-      <div className="ds-rise flex max-w-sm flex-col items-center text-center">
+      <div className="flex max-w-sm flex-col items-center text-center">
         <span className="text-[13px] font-medium text-brand tabular-nums">404</span>
         <h1 className="mt-2 ds-page-title">页面不存在</h1>
         <p className="mt-2 ds-page-desc">链接可能已失效，或者页面被移动了。</p>

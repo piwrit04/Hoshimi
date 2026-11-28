@@ -145,7 +145,7 @@ export function DataTable<T>({
       <table className={cn('dd-table', striped && 'dd-table--striped', compact && 'dd-table--compact')}>
         {/* colgroup：表头和表体共用同一组列宽（table-layout: fixed），保证上下严格对齐 */}
         <colgroup>
-          {selectable && <col style={{ width: 44 }} />}
+          {selectable && <col data-col="select" style={{ width: 52 }} />}
           {columns.map((col) => (
             <col key={col.key} style={col.width ? { width: col.width } : undefined} data-col={col.key} />
           ))}
@@ -153,7 +153,7 @@ export function DataTable<T>({
         <thead>
           <tr>
             {selectable && (
-              <th>
+              <th data-col="select">
                 <input
                   type="checkbox"
                   aria-label="全选"
@@ -240,7 +240,7 @@ export function DataTable<T>({
                   data-selected={checked || undefined}
                 >
                   {selectable && (
-                    <td onClick={(e) => e.stopPropagation()}>
+                    <td data-col="select" onClick={(e) => e.stopPropagation()}>
                       <input
                         type="checkbox"
                         aria-label="选择此行"

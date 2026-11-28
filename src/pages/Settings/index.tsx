@@ -182,7 +182,7 @@ export default function Settings() {
 
   return (
     <div className="ds-page--console dd-settings-page">
-      <div className="l2g-orders-head ds-rise">
+      <div className="l2g-orders-head">
         <div className="l2g-orders-head__title-group">
           <h1 className="l2g-orders-head__title title">设置</h1>
           <p className="l2g-orders-head__sub subtitle">

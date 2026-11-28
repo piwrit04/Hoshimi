@@ -698,7 +698,13 @@ function Inner({
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
+          <div
+            className={
+              serverOptions.length <= 1
+                ? 'dd-order-server-row dd-order-server-row--fit'
+                : 'dd-order-server-row grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2'
+            }
+          >
             {serverOptions.length <= 4 ? (
               <FormSegmentedControl
                 label="服务器"
@@ -731,9 +737,9 @@ function Inner({
                 ]}
               />
             ) : (
-              <div className="ds-caption flex h-9 items-center self-end">
+              <p className="ds-caption dd-order-status-hint">
                 状态请在列表里「开始 / 完成 / 退款」切换
-              </div>
+              </p>
             )}
           </div>
         </Card>

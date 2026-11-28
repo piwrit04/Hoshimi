@@ -348,3 +348,10 @@ npm run dev            # 或 npm run preview
 | 明细行不展示「含：」包套说明 | `visibleCatalogLineNote()` + `selftest`；说明留在目录数据 |
 | 多行备注不用胶囊圆角 | `.dd-control--textarea` 用 `--radius-md` |
 | 侧栏展开时订单号等主列要读完 | 列最小宽 + 容器查询收起次要列；不要靠收窄侧栏 |
+| 仅官服时状态提示仍要读完 | 单选项分段 `l2g-seg--fit`，提示不截断、不设死高度 |
+| 1280 / 侧栏展开时搜索占位符读完 | 顶栏按内容宽；筛选搜索不 shrink 到半个字 |
+| 勾选列要像复选框 | `data-col="select"` + overflow visible，勿裁成「…」 |
+| 下拉不要挡住合计 | `FormSelect` 必要时向上翻，避开 `.dd-order-lines__total` |
+| 切页内容立刻清晰 | 不要整页淡入；页面壳不加 `ds-rise` |
+| 当天新记的普通单不当催 | `workbench`：创建日早于今天才进催单；`selftest` |
+| 工作台待办不要大片留白 | 密列表行，不用 auto-fill 空轨道 |

@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { TitleBar } from "@/components/layout/TitleBar";
 import { getAppScrollRoot } from "@/lib/scroll-root";
 import { Sidebar } from "@/components/layout/Sidebar";
@@ -22,17 +21,6 @@ import { HighlightsBootstrap } from "@/components/help/HighlightsBootstrap";
  */
 export default function MainLayout() {
   const location = useLocation();
-  const reduceMotion = useReducedMotion();
-  /* SSR/首帧前 useReducedMotion 可能为 null；再读一次 matchMedia 兜底 */
-  const [prefersReduce, setPrefersReduce] = useState(false);
-  useEffect(() => {
-    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReduce(mql.matches);
-    const onChange = () => setPrefersReduce(mql.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
-  const instant = reduceMotion === true || prefersReduce;
 
   useEffect(() => {
     const root = getAppScrollRoot();
@@ -58,20 +46,9 @@ export default function MainLayout() {
 
         {/* 全站唯一滚动容器 data-scroll-root */}
         <Scrollbar data-scroll-root className="l2g-content min-h-0 flex-1">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={location.pathname}
-              initial={instant ? false : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={instant ? undefined : { opacity: 0 }}
-              transition={instant ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="min-h-full"
-            >
-              <main id="main-content" className="min-h-full outline-none" tabIndex={-1}>
-                <Outlet />
-              </main>
-            </motion.div>
-          </AnimatePresence>
+          <main id="main-content" className="min-h-full outline-none" tabIndex={-1}>
+            <Outlet />
+          </main>
         </Scrollbar>
       </div>
 

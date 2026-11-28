@@ -1,6 +1,8 @@
 /**
- * 待办 / 工作台 —— 普通未完成（催单）+ 进行中托管即将到期 / 未设到期日
+ * 待办 / 工作台 —— 普通未完成且创建日早于今天（催单）
+ *            + 进行中托管即将到期 / 未设到期日
  * 示例单规则同概览（statOrders）
+ * 当天新记下的普通单（待处理 / 进行中）不当催，从下一个本地自然日起进入待催。
  */
 
 import { daysBetween, sameLocalDay, todayISO } from '@/domain/dates'
@@ -14,6 +16,11 @@ export { expiryThreshold } from '@/domain/ledger'
 
 function openStatus(o: Order) {
   return o.status === '待处理' || o.status === '进行中'
+}
+
+/** 催单：普通 + 未完成 + 不是今天创建的。刚记下的单不当天催。 */
+function isChaseNormal(o: Order, today: string) {
+  return o.type === '普通' && openStatus(o) && !sameLocalDay(o.createdAt, today)
 }
 
 function matchQuery(o: Order, q: string) {
@@ -37,7 +44,7 @@ export function workbench(
   const q = query.trim().toLowerCase()
 
   const openNormalAll = scoped
-    .filter((o) => o.type === '普通' && openStatus(o))
+    .filter((o) => isChaseNormal(o, today))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
   /** 仅「进行中」托管进到期；待处理未开工不催。未设结束日也进区，避免进行中托管「消失」 */

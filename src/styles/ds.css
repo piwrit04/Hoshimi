@@ -1142,6 +1142,8 @@
   gap: 1.5rem;
   flex-wrap: wrap; /* caption 可独占下行；宽屏下 seg+toolbar 仍同排 */
   margin-bottom: 1.5rem;
+  container-type: inline-size;
+  container-name: filter-bar;
 }
 .l2g-filter-bar > .ds-caption {
   flex: 0 0 100%;
@@ -1236,13 +1238,25 @@
   flex-shrink: 1;
   min-width: 0;
 }
-.l2g-filter-bar .ds-toolbar [data-page-search] {
-  min-width: 180px;
-  flex-shrink: 1;
+.l2g-filter-bar .ds-toolbar [data-page-search],
+.l2g-filter-bar .ds-toolbar .l2g-page-search {
+  width: 13.75rem;
+  min-width: 13.75rem;
+  flex: 0 0 13.75rem;
 }
 .l2g-filter-bar .ds-toolbar > .w-32,
 .l2g-filter-bar .ds-toolbar > .w-36 {
   flex-shrink: 0;
+}
+/* 以筛选条自身宽度为准（1280 且侧栏展开时视口仍 >1024，但主区已变窄） */
+@container filter-bar (max-width: 980px) {
+  .l2g-filter-bar .l2g-seg {
+    width: 100%;
+  }
+  .l2g-filter-bar .ds-toolbar {
+    width: 100%;
+    flex-wrap: wrap;
+  }
 }
 @media (max-width: 1024px) {
   .l2g-filter-bar {
@@ -1253,6 +1267,28 @@
   }
   .l2g-filter-bar .ds-toolbar {
     width: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+/* 顶栏搜索：按内容宽度，占位符不裁切；窄时先藏快捷键 */
+.l2g-title-search {
+  min-width: 0;
+}
+.l2g-title-search__btn {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+.l2g-title-search__ph {
+  overflow: visible;
+  text-overflow: unset;
+  white-space: nowrap;
+}
+@media (max-width: 1100px) {
+  .l2g-title-search__kbd {
+    display: none;
   }
 }
 
@@ -1440,6 +1476,19 @@
 }
 
 /* 侧栏展开时主区变窄：订单号等主列必须读完，不要靠收窄侧栏腾宽 */
+.l2g-table .dd-table col[data-col="select"],
+.l2g-table .dd-table th[data-col="select"],
+.l2g-table .dd-table td[data-col="select"] {
+  width: 52px;
+  min-width: 52px;
+  max-width: 52px;
+  padding-left: 14px;
+  padding-right: 8px;
+  overflow: visible;
+  text-overflow: unset;
+  text-align: center;
+  vertical-align: middle;
+}
 .l2g-table .dd-table th[data-col="orderNo"],
 .l2g-table .dd-table td[data-col="orderNo"] {
   overflow: visible;
@@ -1476,6 +1525,11 @@
     padding-left: 0.625rem;
     padding-right: 0.625rem;
   }
+  .l2g-table .dd-table th[data-col="select"],
+  .l2g-table .dd-table td[data-col="select"] {
+    padding-left: 14px;
+    padding-right: 8px;
+  }
 }
 
 @container orders-table (max-width: 800px) {
@@ -1485,6 +1539,30 @@
     display: none;
     width: 0;
   }
+}
+
+/* 录单：仅「官服」时服务器不要撑满半行，状态提示必须完整可见 */
+.dd-order-server-row--fit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 20px;
+}
+.dd-order-server-row--fit > :first-child {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+}
+.dd-order-status-hint {
+  margin: 0;
+  flex: 1 1 16rem;
+  min-width: min(100%, 16rem);
+  max-width: 100%;
+  line-height: 1.55;
+  align-self: center;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
 }
 
 /* ===== 工作台壳（第一视觉稿）===== */
@@ -1951,8 +2029,23 @@ a.l2g-workbench__rail-item:focus-visible {
   transition: opacity .12s var(--ds-ease);
 }
 .l2g-workbench__row:hover .l2g-workbench__row-actions,
-.l2g-workbench__row:focus-within .l2g-workbench__row-actions {
+.l2g-workbench__row:focus-within .l2g-workbench__row-actions,
+.l2g-workbench__row-actions--solid {
   opacity: 1;
+}
+.l2g-workbench__row-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.l2g-workbench__row-sub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 .l2g-workbench__focus-foot {
   display: flex;

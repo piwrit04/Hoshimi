@@ -34,6 +34,64 @@ import { cn } from '@/lib/utils'
  * 组件里**没有一个写死的颜色**，所以深浅模式自动都成立。
  */
 
+/* 弹出菜单定位：默认在触发器下方；下方空间不足或会挡住订单「合计」时向上翻。 */
+const MENU_GAP = 4
+const MENU_ESTIMATE_H = 224
+
+type FixedMenuPos = {
+  top?: number
+  bottom?: number
+  left: number
+  width: number
+}
+
+function fixedMenuPos(
+  trigger: DOMRect,
+  opts?: { menuHeight?: number; avoid?: DOMRect | null },
+): FixedMenuPos {
+  const vh = window.innerHeight
+  const menuH = opts?.menuHeight && opts.menuHeight > 0 ? opts.menuHeight : MENU_ESTIMATE_H
+  const spaceBelow = vh - trigger.bottom - MENU_GAP
+  const spaceAbove = trigger.top - MENU_GAP
+  const avoid = opts?.avoid
+  let coversAvoid = false
+  if (avoid) {
+    const downBottom = trigger.bottom + MENU_GAP + menuH
+    coversAvoid =
+      avoid.top < downBottom &&
+      avoid.bottom > trigger.bottom &&
+      avoid.top >= trigger.top - 1
+  }
+  const openUp =
+    (coversAvoid && spaceAbove >= 80) ||
+    (spaceBelow < Math.min(menuH, 160) && spaceAbove > spaceBelow)
+  if (openUp) {
+    return { bottom: vh - trigger.top + MENU_GAP, left: trigger.left, width: trigger.width }
+  }
+  return { top: trigger.bottom + MENU_GAP, left: trigger.left, width: trigger.width }
+}
+
+function avoidTotalRect(triggerEl: HTMLElement): DOMRect | null {
+  const root =
+    triggerEl.closest('.dd-order-drawer') ?? document.querySelector('.dd-order-drawer')
+  const total = root?.querySelector('.dd-order-lines__total')
+  return total ? total.getBoundingClientRect() : null
+}
+
+function updateFixedMenuPos(
+  trigger: HTMLElement | null,
+  menu: HTMLElement | null,
+  setPos: (pos: FixedMenuPos) => void,
+) {
+  if (!trigger) return
+  setPos(
+    fixedMenuPos(trigger.getBoundingClientRect(), {
+      menuHeight: menu?.offsetHeight,
+      avoid: avoidTotalRect(trigger),
+    }),
+  )
+}
+
 /* ------------------------------------------------------------------ */
 /* 字段外壳：标签 + 帮助 + 错误，统一排版                                */
 /* ------------------------------------------------------------------ */
@@ -444,7 +502,7 @@ export function FormSelect({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(-1)
-  const [pos, setPos] = useState({ top: 0, left: 0, width: 0 })
+  const [pos, setPos] = useState<FixedMenuPos>({ left: 0, width: 0 })
   const wrapRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -458,12 +516,9 @@ export function FormSelect({
     return options.filter((o) => o.label.toLowerCase().includes(q))
   }, [options, filterable, query])
 
-  /* 位置计算：菜单固定宽度 = 触发框宽度（与 Naive Select 的弹出层一致） */
+  /* 位置：菜单宽度对齐触发框；下方不够或会挡住「合计」时向上翻 */
   const updatePos = () => {
-    const el = triggerRef.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    setPos({ top: r.bottom + 4, left: r.left, width: r.width })
+    updateFixedMenuPos(triggerRef.current, menuRef.current, setPos)
   }
 
   /* 点击外部关闭。用 mousedown 而不是 click：
@@ -471,6 +526,7 @@ export function FormSelect({
   useEffect(() => {
     if (!open) return
     updatePos()
+    const raf = window.requestAnimationFrame(() => updatePos())
     /* 打开时高亮当前选中项 */
     const curIdx = filtered.findIndex((o) => o.value === value)
     setActiveIndex(curIdx >= 0 ? curIdx : -1)
@@ -495,6 +551,7 @@ export function FormSelect({
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     return () => {
+      window.cancelAnimationFrame(raf)
       document.removeEventListener('scroll', onScroll, true)
       window.removeEventListener('resize', onResize)
       document.removeEventListener('mousedown', onDown)
@@ -588,6 +645,7 @@ export function FormSelect({
               className="fixed z-[var(--z-popover)]"
               style={{
                 top: pos.top,
+                bottom: pos.bottom,
                 left: pos.left,
                 /* 菜单宽度由内容决定，min-width 保底：
                    = 触发框宽（Naive Select 面板对齐触发框）且不低于 128px（shadcn 8rem）。 */
@@ -1012,7 +1070,7 @@ export function FormAutoComplete({
   const [open, setOpen] = useState(false)
   const [touched, setTouched] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
-  const [pos, setPos] = useState({ top: 0, left: 0, width: 0 })
+  const [pos, setPos] = useState<FixedMenuPos>({ left: 0, width: 0 })
   const wrapRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLInputElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -1025,17 +1083,15 @@ export function FormAutoComplete({
     return suggestions.filter((s) => s.toLowerCase().includes(q)).slice(0, 8)
   }, [suggestions, value, touched])
 
-  /* 位置计算：菜单宽度 = 输入框宽度（与 FormSelect 一致） */
+  /* 位置：与 FormSelect 相同，必要时向上翻，避免挡住合计 */
   const updatePos = () => {
-    const el = triggerRef.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    setPos({ top: r.bottom + 4, left: r.left, width: r.width })
+    updateFixedMenuPos(triggerRef.current, menuRef.current, setPos)
   }
 
   useEffect(() => {
     if (!open) return
     updatePos()
+    const raf = window.requestAnimationFrame(() => updatePos())
     setActiveIndex(-1)
     const onScroll = () => updatePos()
     const onResize = () => updatePos()
@@ -1049,6 +1105,7 @@ export function FormAutoComplete({
     window.addEventListener('resize', onResize)
     document.addEventListener('mousedown', onDown)
     return () => {
+      window.cancelAnimationFrame(raf)
       document.removeEventListener('scroll', onScroll, true)
       window.removeEventListener('resize', onResize)
       document.removeEventListener('mousedown', onDown)
@@ -1112,6 +1169,7 @@ export function FormAutoComplete({
               className="fixed z-[var(--z-popover)]"
               style={{
                 top: pos.top,
+                bottom: pos.bottom,
                 left: pos.left,
                 /* 同 FormSelect：宽度由内容决定，min-width = 输入框宽且不低于 128px */
                 minWidth: Math.max(pos.width, 128),
@@ -1189,7 +1247,7 @@ export function FormSegmentedControl({
       name={name}
     >
       <div
-        className="l2g-seg l2g-seg--form"
+        className={cn('l2g-seg l2g-seg--form', options.length <= 1 && 'l2g-seg--fit')}
         role="radiogroup"
         aria-label={typeof label === 'string' ? label : undefined}
         aria-invalid={error ? true : undefined}
