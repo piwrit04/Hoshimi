@@ -13,7 +13,7 @@
 import type { Order, Platform } from '@/domain/order'
 
 /** 当前快照 schema 版本；改结构时 +1 并在 normalizeSnapshot 写迁移 */
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
 export const DB_NAME = 'hoshimi'
 export const DB_VERSION = 1
@@ -36,6 +36,8 @@ export type Game = {
   name: string
   /** 单号前缀，只含字母数字 */
   orderPrefix: string
+  /** 版本号，可空，如 1.0 */
+  version?: string
   sort: number
 }
 
@@ -47,6 +49,8 @@ export type CatalogCategory = {
   kind: CatalogKind
   enabled: boolean
   sort: number
+  /** 分类说明（门槛、包含内容等） */
+  note?: string
 }
 
 export type CatalogProduct = {
@@ -55,6 +59,8 @@ export type CatalogProduct = {
   name: string
   /** 默认价（元），可空 */
   price?: number | null
+  /** 项目说明（等级门槛、包含内容等） */
+  note?: string
   enabled: boolean
   sort: number
 }

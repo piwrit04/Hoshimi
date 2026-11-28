@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { FolderTree, Plus, Trash2, Pencil, Server, ChevronUp, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { FormInput, FormNumberInput, FormSelect, FormSwitch } from '@/components/ui/form'
+import { FormInput, FormNumberInput, FormSelect, FormSwitch, FormTextarea } from '@/components/ui/form'
 import { Modal } from '@/components/ui/Modal'
 import { Tag } from '@/components/ui/data'
 import { modalConfirm } from '@/components/ui/ModalConfirm'
@@ -70,11 +70,13 @@ export function CatalogEditor() {
   const [catModal, setCatModal] = useState<'add' | 'edit' | null>(null)
   const [catName, setCatName] = useState('')
   const [catKind, setCatKind] = useState<CatalogKind>('normal')
+  const [catNote, setCatNote] = useState('')
 
   const [prodModal, setProdModal] = useState<'add' | 'edit' | null>(null)
   const [prodId, setProdId] = useState<string | null>(null)
   const [prodName, setProdName] = useState('')
   const [prodPrice, setProdPrice] = useState<number | null>(null)
+  const [prodNote, setProdNote] = useState('')
   const [serverName, setServerName] = useState('')
 
   const run = (fn: () => void) => {
@@ -98,14 +100,17 @@ export function CatalogEditor() {
           </div>
         </div>
         <div className="flex-1" />
-        <div className="w-40">
+        <div className="w-64">
         <FormSelect
           value={safeGameId}
           onChange={(v) => {
             setGameId(v ?? safeGameId)
             setCategoryId(null)
           }}
-          options={sorted.map((g) => ({ value: g.id, label: g.name }))}
+          options={sorted.map((g) => ({
+            value: g.id,
+            label: g.version ? `${g.name} ${g.version}` : g.name,
+          }))}
         />
         </div>
         <Button
@@ -250,6 +255,7 @@ export function CatalogEditor() {
               onClick={() => {
                 setCatName('')
                 setCatKind('normal')
+                setCatNote('')
                 setCatModal('add')
               }}
             />
@@ -310,6 +316,11 @@ export function CatalogEditor() {
                 <Tag tone={activeCat.kind === 'custody' ? 'info' : 'default'}>
                   {activeCat.kind === 'custody' ? '托管' : '普通'}
                 </Tag>
+                {activeCat.note ? (
+                  <span className="ds-caption min-w-0 truncate" title={activeCat.note}>
+                    {activeCat.note}
+                  </span>
+                ) : null}
                 <div className="flex-1" />
                 <FormSwitch
                   checked={activeCat.enabled}
@@ -328,6 +339,7 @@ export function CatalogEditor() {
                   onClick={() => {
                     setCatName(activeCat.name)
                     setCatKind(activeCat.kind)
+                    setCatNote(activeCat.note ?? '')
                     setCatModal('edit')
                   }}
                 >
@@ -362,6 +374,7 @@ export function CatalogEditor() {
                     setProdId(null)
                     setProdName('')
                     setProdPrice(null)
+                    setProdNote('')
                     setProdModal('add')
                   }}
                 >
@@ -398,9 +411,16 @@ export function CatalogEditor() {
                             onClick={() => run(() => reorderProduct(p.id, 1))}
                           />
                         </div>
-                        <div className={`min-w-0 flex-1 truncate text-sm font-medium ${!p.enabled ? 'text-muted-foreground' : ''}`}>
-                          {p.name}
-                          {!p.enabled ? <span className="ds-caption ml-2 font-normal">已停用</span> : null}
+                        <div className={`min-w-0 flex-1 ${!p.enabled ? 'text-muted-foreground' : ''}`}>
+                          <div className="truncate text-sm font-medium">
+                            {p.name}
+                            {!p.enabled ? <span className="ds-caption ml-2 font-normal">已停用</span> : null}
+                          </div>
+                          {p.note ? (
+                            <p className="ds-caption mt-0.5 line-clamp-2" title={p.note}>
+                              {p.note}
+                            </p>
+                          ) : null}
                         </div>
                         <div className="mr-1 w-24 shrink-0 text-right text-sm tabular-nums font-semibold text-foreground/85">
                           {p.price != null ? `¥${p.price.toFixed(2)}` : '未定价'}
@@ -421,6 +441,7 @@ export function CatalogEditor() {
                             setProdId(p.id)
                             setProdName(p.name)
                             setProdPrice(p.price ?? null)
+                            setProdNote(p.note ?? '')
                             setProdModal('edit')
                           }}
                         />
@@ -522,11 +543,11 @@ export function CatalogEditor() {
               onClick={() =>
                 run(() => {
                   if (catModal === 'add') {
-                    const id = addCategory(safeGameId, catName, catKind)
+                    const id = addCategory(safeGameId, catName, catKind, catNote)
                     setCategoryId(id)
                     addToast({ type: 'success', message: '已添加分类' })
                   } else if (activeCat) {
-                    updateCategory(activeCat.id, { name: catName, kind: catKind })
+                    updateCategory(activeCat.id, { name: catName, kind: catKind, note: catNote })
                     addToast({ type: 'success', message: '已更新分类' })
                   }
                   setCatModal(null)
@@ -554,6 +575,13 @@ export function CatalogEditor() {
                 : undefined
             }
           />
+          <FormTextarea
+            label="说明"
+            help="可写包含内容或注意事项"
+            value={catNote}
+            onChange={(e) => setCatNote(e.target.value)}
+            rows={3}
+          />
         </div>
       </Modal>
 
@@ -574,10 +602,10 @@ export function CatalogEditor() {
                 run(() => {
                   if (!activeCatId) return
                   if (prodModal === 'add') {
-                    addProduct(activeCatId, prodName, prodPrice)
+                    addProduct(activeCatId, prodName, prodPrice, prodNote)
                     addToast({ type: 'success', message: '已添加项目' })
                   } else if (prodId) {
-                    updateProduct(prodId, { name: prodName, price: prodPrice })
+                    updateProduct(prodId, { name: prodName, price: prodPrice, note: prodNote })
                     addToast({ type: 'success', message: '已更新项目' })
                   }
                   setProdModal(null)
@@ -597,6 +625,13 @@ export function CatalogEditor() {
             value={prodPrice}
             onChange={setProdPrice}
             min={0}
+          />
+          <FormTextarea
+            label="说明"
+            help="可写等级门槛或包含内容，录单时会显示"
+            value={prodNote}
+            onChange={(e) => setProdNote(e.target.value)}
+            rows={3}
           />
         </div>
       </Modal>

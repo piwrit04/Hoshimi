@@ -230,8 +230,17 @@ function Inner({
 
   const productNamesOf = (categoryName: string) => {
     const cat = categories.find((c) => c.name === categoryName)
-    if (!cat) return [] as { name: string; price?: number | null }[]
+    if (!cat) return [] as { name: string; price?: number | null; note?: string }[]
     return productsOfCategory(catalogProducts, cat.id)
+  }
+
+  const lineNote = (line: Line) => {
+    if (!line.category) return ''
+    const cat = categories.find((c) => c.name === line.category)
+    const hit = line.product
+      ? productNamesOf(line.category).find((x) => x.name === line.product)
+      : undefined
+    return [cat?.note, hit?.note].filter(Boolean).join(' · ')
   }
 
   const addLine = () =>
@@ -632,7 +641,7 @@ function Inner({
                 }}
                 options={gamesSorted.map((g) => ({
                   value: g.id,
-                  label: g.name,
+                  label: g.version ? `${g.name} ${g.version}` : g.name,
                   hint: `单号前缀 ${g.orderPrefix}`,
                 }))}
               />
@@ -771,6 +780,7 @@ function Inner({
                       options={(line.category ? productNamesOf(line.category) : []).map((p) => ({
                         label: p.name,
                         value: p.name,
+                        hint: p.price != null ? `${p.price}元` : undefined,
                       }))}
                       value={line.product || null}
                       onChange={(p) => {
@@ -804,6 +814,7 @@ function Inner({
                       aria-label="移除"
                     />
                   </div>
+                  {lineNote(line) ? <p className="ds-caption dd-order-line__note">{lineNote(line)}</p> : null}
                 </div>
               ))}
             </div>

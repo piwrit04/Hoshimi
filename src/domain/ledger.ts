@@ -1,4 +1,4 @@
-import { seedCatalog } from '@/domain/catalog'
+import { mergeMissingCatalogs, seedCatalog, seedLanyuanCatalog } from '@/domain/catalog'
 import { normalizeOrder, type Order } from '@/domain/order'
 import type {
   AppSettings,
@@ -94,15 +94,26 @@ export function normalizeSnapshot(raw: unknown): Snapshot | null {
   const products = asArray<CatalogProduct>(data.products)
   const servers = asArray<ServerEntry>(data.servers)
   const hasCatalog = games.length > 0 && categories.length > 0
+  const rawVersion = typeof data.version === 'number' ? data.version : 1
+  let catalog = {
+    games: hasCatalog ? games : base.games,
+    categories: hasCatalog ? categories : base.categories,
+    products: hasCatalog ? products : base.products,
+    servers: servers.length > 0 ? servers : base.servers,
+  }
+  // v2 → v3：补蓝色星原：旅谣 1.0。已有同 id / 同名则跳过；已到 v3 后用户删掉的不再加回。
+  if (rawVersion < 3) {
+    catalog = mergeMissingCatalogs(catalog, seedLanyuanCatalog())
+  }
 
   return {
     version: SCHEMA_VERSION,
     orders,
     customers,
-    games: hasCatalog ? games : base.games,
-    categories: hasCatalog ? categories : base.categories,
-    products: hasCatalog ? products : base.products,
-    servers: servers.length > 0 ? servers : base.servers,
+    games: catalog.games,
+    categories: catalog.categories,
+    products: catalog.products,
+    servers: catalog.servers,
     settings,
     channelFees,
     orderSeq:

@@ -10,6 +10,15 @@ import type {
   Game,
   ServerEntry,
 } from '@/storage/types'
+import { seedLanyuanCatalog } from '@/domain/catalog-lanyuan'
+
+export {
+  LANYUAN_GAME_ID,
+  LANYUAN_GAME_NAME,
+  LANYUAN_PREFIX,
+  LANYUAN_VERSION,
+  seedLanyuanCatalog,
+} from '@/domain/catalog-lanyuan'
 
 export const DEFAULT_GAME_ID = 'game-nte'
 export const DEFAULT_GAME_NAME = '异环'
@@ -35,7 +44,7 @@ export type CatalogSlice = {
   servers: ServerEntry[]
 }
 
-export function seedCatalog(gameId = DEFAULT_GAME_ID): CatalogSlice {
+export function seedNteCatalog(gameId = DEFAULT_GAME_ID): CatalogSlice {
   const games: Game[] = [
     { id: gameId, name: DEFAULT_GAME_NAME, orderPrefix: DEFAULT_PREFIX, sort: 0 },
   ]
@@ -69,6 +78,34 @@ export function seedCatalog(gameId = DEFAULT_GAME_ID): CatalogSlice {
     })
   })
   return { games, categories, products, servers }
+}
+
+export function concatCatalog(...slices: CatalogSlice[]): CatalogSlice {
+  return {
+    games: slices.flatMap((s) => s.games),
+    categories: slices.flatMap((s) => s.categories),
+    products: slices.flatMap((s) => s.products),
+    servers: slices.flatMap((s) => s.servers),
+  }
+}
+
+/** 只追加账本里还没有的游戏（按 id 或同名），不改已有目录和订单。 */
+export function mergeMissingCatalogs(slice: CatalogSlice, incoming: CatalogSlice): CatalogSlice {
+  let { games, categories, products, servers } = slice
+  for (const game of incoming.games) {
+    if (games.some((g) => g.id === game.id || g.name === game.name)) continue
+    games = [...games, game]
+    const cats = incoming.categories.filter((c) => c.gameId === game.id)
+    const catIds = new Set(cats.map((c) => c.id))
+    categories = [...categories, ...cats]
+    products = [...products, ...incoming.products.filter((p) => catIds.has(p.categoryId))]
+    servers = [...servers, ...incoming.servers.filter((s) => s.gameId === game.id)]
+  }
+  return { games, categories, products, servers }
+}
+
+export function seedCatalog(gameId = DEFAULT_GAME_ID): CatalogSlice {
+  return concatCatalog(seedNteCatalog(gameId), seedLanyuanCatalog())
 }
 
 export function sortedGames(games: Game[]): Game[] {
@@ -226,6 +263,7 @@ export function addCategory(
   gameId: string,
   name: string,
   kind: CatalogKind,
+  note?: string,
 ): { slice: CatalogSlice; categoryId: string } {
   const label = name.trim()
   if (!label) throw new Error('请填写分类名称')
@@ -244,6 +282,7 @@ export function addCategory(
           code: kind === 'custody' ? '托' : '新',
           name: label,
           kind,
+          note: note?.trim() || undefined,
           enabled: true,
           sort: siblings.reduce((m, c) => Math.max(m, c.sort), -1) + 1,
         },
@@ -255,7 +294,7 @@ export function addCategory(
 export function updateCategory(
   slice: CatalogSlice,
   categoryId: string,
-  patch: { name?: string; enabled?: boolean; kind?: CatalogKind },
+  patch: { name?: string; enabled?: boolean; kind?: CatalogKind; note?: string },
 ): CatalogSlice {
   const current = slice.categories.find((c) => c.id === categoryId)
   if (!current) return slice
@@ -270,6 +309,7 @@ export function updateCategory(
   }
   const enabled = patch.enabled ?? current.enabled
   const kind = patch.kind ?? current.kind
+  const note = patch.note === undefined ? current.note : patch.note.trim() || undefined
   const code =
     patch.kind && patch.kind !== current.kind
       ? patch.kind === 'custody'
@@ -281,7 +321,7 @@ export function updateCategory(
   return {
     ...slice,
     categories: slice.categories.map((c) =>
-      c.id === categoryId ? { ...c, name, enabled, kind, code } : c,
+      c.id === categoryId ? { ...c, name, enabled, kind, code, note } : c,
     ),
   }
 }
@@ -299,6 +339,7 @@ export function addProduct(
   categoryId: string,
   name: string,
   price: number | null = null,
+  note?: string,
 ): { slice: CatalogSlice; productId: string } {
   const label = name.trim()
   if (!label) throw new Error('请填写项目名称')
@@ -317,6 +358,7 @@ export function addProduct(
           categoryId,
           name: label,
           price: cleanPrice(price),
+          note: note?.trim() || undefined,
           enabled: true,
           sort: siblings.reduce((m, p) => Math.max(m, p.sort), -1) + 1,
         },
@@ -328,7 +370,7 @@ export function addProduct(
 export function updateProduct(
   slice: CatalogSlice,
   productId: string,
-  patch: { name?: string; price?: number | null; enabled?: boolean },
+  patch: { name?: string; price?: number | null; enabled?: boolean; note?: string },
 ): CatalogSlice {
   const current = slice.products.find((p) => p.id === productId)
   if (!current) return slice
@@ -343,10 +385,11 @@ export function updateProduct(
   }
   const price = patch.price === undefined ? current.price ?? null : cleanPrice(patch.price)
   const enabled = patch.enabled ?? current.enabled
+  const note = patch.note === undefined ? current.note : patch.note.trim() || undefined
   return {
     ...slice,
     products: slice.products.map((p) =>
-      p.id === productId ? { ...p, name, price, enabled } : p,
+      p.id === productId ? { ...p, name, price, enabled, note } : p,
     ),
   }
 }

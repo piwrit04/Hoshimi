@@ -43,6 +43,99 @@ try {
     assert(productNames.has(name), `fixture price key exists in catalog: ${name}`)
   }
 
+  // --- 蓝色星原：旅谣 1.0 official catalog (prices from 2026-11-28 posters) ---
+  const lanyuan = catalog.seedLanyuanCatalog()
+  assert(lanyuan.games[0]?.name === '蓝色星原：旅谣', 'lanyuan game name')
+  assert(lanyuan.games[0]?.orderPrefix === 'LXY', 'lanyuan prefix LXY')
+  assert(lanyuan.games[0]?.version === '1.0', 'lanyuan version 1.0')
+  assert(
+    lanyuan.servers.length === 1 && lanyuan.servers[0].name === '官服',
+    'lanyuan official server only',
+  )
+  assert(seed.games.some((g) => g.id === catalog.LANYUAN_GAME_ID), 'seedCatalog includes lanyuan')
+  assert(seed.games.some((g) => g.id === catalog.DEFAULT_GAME_ID), 'seedCatalog still includes 异环')
+
+  const lanyuanPrice = (category, name) => {
+    const cat = lanyuan.categories.find((c) => c.name === category)
+    if (!cat) return undefined
+    return lanyuan.products.find((p) => p.categoryId === cat.id && p.name === name)?.price
+  }
+  const lanyuanNote = (category, name) => {
+    const cat = lanyuan.categories.find((c) => c.name === category)
+    if (!cat) return undefined
+    return lanyuan.products.find((p) => p.categoryId === cat.id && p.name === name)?.note
+  }
+  const expectPrice = (category, name, price) => {
+    assert(
+      lanyuanPrice(category, name) === price,
+      `${category} / ${name} should be ${price}, got ${lanyuanPrice(category, name)}`,
+    )
+  }
+
+  assert(
+    lanyuan.categories.find((c) => c.name === '日常托管')?.kind === 'custody',
+    '日常托管 is custody',
+  )
+  expectPrice('日常托管', '普通托管', 65)
+  expectPrice('日常托管', '精养托管', 265)
+  expectPrice('日常托管', '更多需求可定制', null)
+  expectPrice('版本活动', '花会缘结之约', 45)
+  expectPrice('版本活动', '缘是桃玉衔香来', 15)
+  expectPrice('版本活动', '刃鸣！狩猎盛典', 45)
+  expectPrice('版本活动', '祖灵战歌', 25)
+  expectPrice('版本活动', '栗栗花的大计划', 15)
+  expectPrice('版本活动', '五项打包', 146)
+  expectPrice('地图探索', '夏露露村', 5)
+  expectPrice('地图探索', '新芽山谷', 115)
+  expectPrice('地图探索', '弗利斯城邦', 135)
+  expectPrice('地图探索', '三图打包', 246)
+  expectPrice('奇波对决', '夏露露村', 5)
+  expectPrice('奇波对决', '新芽山谷', 55)
+  expectPrice('奇波对决', '弗利斯城邦', 55)
+  expectPrice('奇波对决', '三图打包', 88)
+  expectPrice('主线套餐', '套餐A · 序章～第一章第3幕', 26)
+  expectPrice('主线套餐', '套餐B · 第一章第4幕～第8幕', 46)
+  expectPrice('主线套餐', '套餐C · 第一章第9幕～第15幕', 38)
+  expectPrice('主线套餐', '套餐D · 第二章第1幕～第4幕', 28)
+  expectPrice('主线单买', '序章「星轨起始之途」', 5)
+  expectPrice('主线单买', '第一章第7幕「稚嫩的羽翼I」', 6)
+  expectPrice('主线单买', '第一章第7幕「稚嫩的羽翼II」', 5)
+  expectPrice('主线单买', '第一章间幕II「副本·旧城沉眠于晶骸之下」', 5)
+  expectPrice('主线单买', '第一章间幕III「副本·龙殁逐日之塔」', 5)
+  expectPrice('主线单买', '第一章第14幕「约定的凤愿之星」', 6)
+  expectPrice('主线单买', '第二章第4幕「护宝少女与小毛贼」', 5)
+  expectPrice('剧情套餐', 'A 启程剧情档', 48)
+  expectPrice('剧情套餐', 'B 进阶剧情档', 86)
+  expectPrice('剧情套餐', 'C 第一章全通档', 126)
+  expectPrice('剧情套餐', 'D 全剧情通关档', 148)
+  expectPrice('探索套餐', 'A 初探', 88)
+  expectPrice('探索套餐', 'B 深耕', 236)
+  expectPrice('探索套餐', 'C 全景', 388)
+  expectPrice('大毕业套餐', '大毕业套餐', 766)
+
+  const pkgCount = lanyuan.products.filter((p) =>
+    lanyuan.categories.some((c) => c.id === p.categoryId && c.name === '主线套餐'),
+  ).length
+  const questCount = lanyuan.products.filter((p) =>
+    lanyuan.categories.some((c) => c.id === p.categoryId && c.name === '主线单买'),
+  ).length
+  assert(pkgCount === 4, `main-story packages 4, got ${pkgCount}`)
+  assert(questCount === 24, `main-story quests 24, got ${questCount}`)
+  assert(lanyuan.products.length === 53, `lanyuan product count 53, got ${lanyuan.products.length}`)
+  assert(
+    lanyuanNote('主线套餐', '套餐B · 第一章第4幕～第8幕')?.includes('15') &&
+      lanyuanNote('主线套餐', '套餐B · 第一章第4幕～第8幕')?.includes('20'),
+    'package B level gates in note',
+  )
+  assert(
+    lanyuanNote('主线单买', '第一章第9幕「圆月破碎之时」')?.includes('25'),
+    'quest 9 level gate in note',
+  )
+  assert(
+    lanyuan.categories.find((c) => c.name === '剧情套餐')?.note?.includes('跑图必备奇波'),
+    'story package includes note',
+  )
+
   // --- duplicatePairs / mergeNote ---
   const list = [
     { id: 'a', nickname: '小北', contact: '13800000001', note: '' },
@@ -599,6 +692,54 @@ try {
   assert(normalized && normalized.games.length > 0, 'normalizeSnapshot seeds catalog')
   assert(normalized.orders[0].status === '待处理', 'legacy order defaults status')
   assert(normalized.channelFees.length === 2, 'normalizeSnapshot default fees')
+  assert(
+    normalized.games.some((g) => g.name === '蓝色星原：旅谣'),
+    'empty v1 snapshot also gets lanyuan',
+  )
+
+  // v2 异环-only ledger: add lanyuan, keep existing orders
+  const nteOnly = catalog.seedNteCatalog()
+  const v2raw = {
+    version: 2,
+    orders: [{ id: 'keep-me', orderNo: '#NTEKEEP', items: [], amount: 12, nickname: '旧单' }],
+    customers: [{ id: 'c1', nickname: '旧客', contact: '1', note: '', createdAt: '2026-10-01T00:00:00.000Z' }],
+    games: nteOnly.games,
+    categories: nteOnly.categories,
+    products: nteOnly.products,
+    servers: nteOnly.servers,
+    settings: { expiryOffsets: [7], recentProductIds: [] },
+    channelFees: [{ platform: '微信', rate: 0 }],
+    orderSeq: 4,
+    updatedAt: '2026-10-01T00:00:00.000Z',
+  }
+  const v2up = ledger.normalizeSnapshot(v2raw)
+  assert(v2up && v2up.orders.some((o) => o.id === 'keep-me'), 'v2 migration keeps orders')
+  assert(v2up.customers.some((c) => c.id === 'c1'), 'v2 migration keeps customers')
+  assert(v2up.games.some((g) => g.name === '异环'), 'v2 migration keeps 异环')
+  assert(v2up.games.some((g) => g.name === '蓝色星原：旅谣'), 'v2 migration adds lanyuan')
+  assert(v2up.orderSeq === 4, 'v2 migration keeps orderSeq')
+  assert(v2up.version === 3, 'migrated snapshot is v3')
+  const v2again = ledger.normalizeSnapshot(v2up)
+  assert(
+    v2again.games.filter((g) => g.name === '蓝色星原：旅谣').length === 1,
+    're-normalize does not duplicate lanyuan',
+  )
+
+  // already v3 and user deleted lanyuan: do not add it back
+  const lanyuanCatIds = new Set(v2up.categories.filter((c) => c.gameId === catalog.LANYUAN_GAME_ID).map((c) => c.id))
+  const deleted = {
+    ...v2up,
+    version: 3,
+    games: v2up.games.filter((g) => g.id !== catalog.LANYUAN_GAME_ID),
+    categories: v2up.categories.filter((c) => c.gameId !== catalog.LANYUAN_GAME_ID),
+    products: v2up.products.filter((p) => !lanyuanCatIds.has(p.categoryId)),
+    servers: v2up.servers.filter((s) => s.gameId !== catalog.LANYUAN_GAME_ID),
+  }
+  const afterDelete = ledger.normalizeSnapshot(deleted)
+  assert(
+    afterDelete && !afterDelete.games.some((g) => g.id === catalog.LANYUAN_GAME_ID),
+    'deleted lanyuan stays gone once snapshot is v3',
+  )
 
   // parseMoney 容错
   assert(money.parseMoney('¥128.00') === 128, 'parseMoney yuan')

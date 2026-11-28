@@ -85,14 +85,14 @@ interface OrdersState {
   addGame: (name: string, prefix: string) => string
   updateGame: (id: string, patch: { name?: string; orderPrefix?: string }) => void
   removeGame: (id: string) => void
-  addCategory: (gameId: string, name: string, kind: CatalogKind) => string
-  updateCategory: (id: string, patch: { name?: string; enabled?: boolean; kind?: CatalogKind }) => void
+  addCategory: (gameId: string, name: string, kind: CatalogKind, note?: string) => string
+  updateCategory: (id: string, patch: { name?: string; enabled?: boolean; kind?: CatalogKind; note?: string }) => void
   removeCategory: (id: string) => void
   reorderCategory: (id: string, direction: -1 | 1) => void
-  addProduct: (categoryId: string, name: string, price?: number | null) => string
+  addProduct: (categoryId: string, name: string, price?: number | null, note?: string) => string
   updateProduct: (
     id: string,
-    patch: { name?: string; price?: number | null; enabled?: boolean },
+    patch: { name?: string; price?: number | null; enabled?: boolean; note?: string },
   ) => void
   removeProduct: (id: string) => void
   reorderProduct: (id: string, direction: -1 | 1) => void
@@ -490,8 +490,8 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
     applyCatalog(set, gameRemove(get().catalogSlice(), id))
     schedulePersist(get, set)
   },
-  addCategory: (gameId, name, kind) => {
-    const { slice, categoryId } = catAdd(get().catalogSlice(), gameId, name, kind)
+  addCategory: (gameId, name, kind, note) => {
+    const { slice, categoryId } = catAdd(get().catalogSlice(), gameId, name, kind, note)
     applyCatalog(set, slice)
     schedulePersist(get, set)
     return categoryId
@@ -508,8 +508,8 @@ export const useOrdersStore = create<OrdersState>((set, get) => ({
     applyCatalog(set, catReorder(get().catalogSlice(), id, direction))
     schedulePersist(get, set)
   },
-  addProduct: (categoryId, name, price = null) => {
-    const { slice, productId } = prodAdd(get().catalogSlice(), categoryId, name, price)
+  addProduct: (categoryId, name, price = null, note) => {
+    const { slice, productId } = prodAdd(get().catalogSlice(), categoryId, name, price, note)
     applyCatalog(set, slice)
     schedulePersist(get, set)
     return productId
