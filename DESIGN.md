@@ -543,6 +543,8 @@ localStorage("theme-storage")  →  zustand useThemeStore.mode ('dark' | 'light'
 - **DatePicker** ready：贴底上翻、`disabledDate`。**TimePicker** / **FormCheckboxGroup** / **LoadingBar** / **Modal.confirm** 已补。
 - **BrandButton / OutlineButton / IconTextButton / ProgressBar** 已薄包装到 `Button` / `Progress`，标 `@deprecated`。
 - 暂缓：Cascader、Transfer、DatetimePicker 一体控件（可用 Date + Time 拼）。
+- 下拉（FormSelect / 客户联想 / Dropdown / Popover）打开不再做缩放动画；菜单自己滚动时不重算定位，避免一滑就卡。
+- 订单列表在「未完成」等非全部状态时，标题写成「未完成 N 单（全部 M 单）」，避免把筛选结果看成整本账少单。
 
 ## Liver2Go 氛围（锁定）
 

@@ -402,6 +402,23 @@ export default function Orders() {
   const active = rows.filter((o) => !payoutVoid(o))
   const total = active.reduce((s, o) => s + o.amount, 0)
   const payout = active.reduce((s, o) => s + o.payout, 0)
+  const allModeCount = useMemo(
+    () =>
+      filterOrders(orders, {
+        type,
+        mode: 'all',
+        query: search,
+        platform,
+        period,
+        periodAnchor,
+      }).length,
+    [orders, type, search, platform, period, periodAnchor],
+  )
+  const modeLabel = MODES.find((m) => m.id === mode)?.label ?? '全部状态'
+  const countText =
+    mode !== 'all' && allModeCount !== rows.length
+      ? `${modeLabel} ${rows.length} 单（全部 ${allModeCount} 单）`
+      : `共 ${rows.length} 单`
   const hasFilter =
     type !== 'all' ||
     mode !== 'open' ||
@@ -452,7 +469,7 @@ export default function Orders() {
         <div className="l2g-orders-head__title-group">
           <h1 className="l2g-orders-head__title title">订单管理</h1>
           <p className="l2g-orders-head__sub subtitle">
-            共 {rows.length} 单 · 流水 {yuan(total)} ·{' '}
+            {countText} · 流水 {yuan(total)} ·{' '}
             <span className="dd-money-gold">到手 {yuan(payout)}</span>
             （不含退款 / 取消）
           </p>

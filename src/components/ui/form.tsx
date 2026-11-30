@@ -13,9 +13,9 @@ import React, {
   type TextareaHTMLAttributes,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { motion } from 'framer-motion'
 import { AlertCircle, Check, ChevronDown, Info, Minus, Plus, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { listenOutsideScroll } from '@/lib/listen-outside-scroll'
 
 /*
  * ============================================================
@@ -531,7 +531,7 @@ export function FormSelect({
     const curIdx = filtered.findIndex((o) => o.value === value)
     setActiveIndex(curIdx >= 0 ? curIdx : -1)
 
-    const onScroll = () => updatePos()
+    const stopScroll = listenOutsideScroll(menuRef.current, updatePos)
     const onResize = () => updatePos()
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node
@@ -546,13 +546,12 @@ export function FormSelect({
         setQuery('')
       }
     }
-    document.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', onResize)
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     return () => {
       window.cancelAnimationFrame(raf)
-      document.removeEventListener('scroll', onScroll, true)
+      stopScroll()
       window.removeEventListener('resize', onResize)
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
@@ -609,7 +608,18 @@ export function FormSelect({
           data-open={open}
           aria-haspopup="listbox"
           aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => {
+            setOpen((v) => {
+              if (!v && triggerRef.current) {
+                setPos(
+                  fixedMenuPos(triggerRef.current.getBoundingClientRect(), {
+                    avoid: avoidTotalRect(triggerRef.current),
+                  }),
+                )
+              }
+              return !v
+            })
+          }}
           className={cn(
             'dd-control flex items-center justify-between gap-2 text-left',
             error && 'dd-control--error',
@@ -653,12 +663,7 @@ export function FormSelect({
               }}
               role="listbox"
             >
-              <motion.div
-                initial={{ opacity: 0, y: -4, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.13, ease: 'easeOut' }}
-                className="dd-popover dd-popover--plain overflow-hidden"
-              >
+              <div className="dd-popover dd-popover--plain overflow-hidden">
                 {filterable && (
                   <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
                     <Search size={13} className="text-muted-foreground shrink-0" />
@@ -700,7 +705,7 @@ export function FormSelect({
                     </button>
                   ))}
                 </div>
-              </motion.div>
+              </div>
             </div>,
             document.body
           )}
@@ -1093,7 +1098,7 @@ export function FormAutoComplete({
     updatePos()
     const raf = window.requestAnimationFrame(() => updatePos())
     setActiveIndex(-1)
-    const onScroll = () => updatePos()
+    const stopScroll = listenOutsideScroll(menuRef.current, updatePos)
     const onResize = () => updatePos()
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node
@@ -1101,12 +1106,11 @@ export function FormAutoComplete({
       if (wrapRef.current?.contains(t)) return
       setOpen(false)
     }
-    document.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', onResize)
     document.addEventListener('mousedown', onDown)
     return () => {
       window.cancelAnimationFrame(raf)
-      document.removeEventListener('scroll', onScroll, true)
+      stopScroll()
       window.removeEventListener('resize', onResize)
       document.removeEventListener('mousedown', onDown)
     }
@@ -1176,12 +1180,7 @@ export function FormAutoComplete({
               }}
               role="listbox"
             >
-              <motion.div
-                initial={{ opacity: 0, y: -4, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.13, ease: 'easeOut' }}
-                className="dd-popover dd-popover--plain overflow-hidden"
-              >
+              <div className="dd-popover dd-popover--plain overflow-hidden">
                 <div className="max-h-56 overflow-y-auto custom-scrollbar dd-menu">
                   {filtered.map((s, idx) => (
                     <button
@@ -1201,7 +1200,7 @@ export function FormAutoComplete({
                     </button>
                   ))}
                 </div>
-              </motion.div>
+              </div>
             </div>,
             document.body
           )}

@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { QrCode, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { listenOutsideScroll } from '@/lib/listen-outside-scroll'
 import { Scrollbar } from './Scrollbar'
 import { pushOverlay } from '@/lib/overlay-stack'
 
@@ -100,7 +101,7 @@ export function Dropdown({
     updatePos()
     setActiveIndex(-1)
 
-    const onScroll = () => updatePos()
+    const stopScroll = listenOutsideScroll(menuRef.current, updatePos)
     const onResize = () => updatePos()
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node
@@ -111,12 +112,11 @@ export function Dropdown({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
     }
-    document.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', onResize)
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener('scroll', onScroll, true)
+      stopScroll()
       window.removeEventListener('resize', onResize)
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
@@ -201,13 +201,7 @@ export function Dropdown({
               minWidth: Math.max(pos.minWidth, 128),
             }}
           >
-            <motion.div
-              initial={{ opacity: 0, y: -4, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -4, scale: 0.98 }}
-              transition={{ duration: 0.13, ease: 'easeOut' }}
-              className="dd-popover dd-popover--plain"
-            >
+            <div className="dd-popover dd-popover--plain">
               <div className="dd-menu">
                 {items.map((it, idx) => {
                   const listIdx = activatable.indexOf(idx)
@@ -243,7 +237,7 @@ export function Dropdown({
                   )
                 })}
               </div>
-            </motion.div>
+            </div>
           </div>,
           document.body
         )}
@@ -291,7 +285,7 @@ export function Popover({
   useEffect(() => {
     if (!open) return
     updatePos()
-    const onScroll = () => updatePos()
+    const stopScroll = listenOutsideScroll(popRef.current, updatePos)
     const onResize = () => updatePos()
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node
@@ -302,12 +296,11 @@ export function Popover({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
     }
-    document.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', onResize)
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener('scroll', onScroll, true)
+      stopScroll()
       window.removeEventListener('resize', onResize)
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
@@ -332,17 +325,12 @@ export function Popover({
             className="fixed z-[var(--z-popover)]"
             style={{ top: pos.top, left: pos.left }}
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97, y: -4 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.13, ease: 'easeOut' }}
-              className="dd-popover w-64"
-            >
+            <div className="dd-popover w-64">
               {title && (
                 <div className="font-semibold pb-2 mb-2 border-b border-border">{title}</div>
               )}
               {content}
-            </motion.div>
+            </div>
           </div>,
           document.body
         )}
