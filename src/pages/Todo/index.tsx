@@ -667,13 +667,13 @@ const TodoRowActions = memo(function TodoRowActions({
     >
       {main && next.includes(main) ? (
         <Button
+          variant="ghost"
           size="sm"
-          variant="secondary"
           icon={main === '进行中' ? Play : Check}
+          iconOnly
+          aria-label={main === '进行中' ? '开始' : '完成'}
           onClick={() => onMove(order, main)}
-        >
-          {main === '进行中' ? '开始' : '完成'}
-        </Button>
+        />
       ) : null}
 
       <Dropdown

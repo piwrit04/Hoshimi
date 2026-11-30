@@ -873,14 +873,23 @@ const OrderRowActions = memo(function OrderRowActions({
     >
       {main ? (
         <Button
+          variant="ghost"
           size="sm"
-          variant="secondary"
           icon={main === '进行中' ? Play : Check}
+          iconOnly
+          aria-label={main === '进行中' ? '开始' : '完成'}
           onClick={() => onMove(order, main)}
-        >
-          {main === '进行中' ? '开始' : '完成'}
-        </Button>
+        />
       ) : null}
+
+      <Button
+        variant="ghost"
+        size="sm"
+        icon={PenLine}
+        iconOnly
+        aria-label="编辑"
+        onClick={onEdit}
+      />
 
       {others.length > 0 && (
         <Dropdown
@@ -904,15 +913,6 @@ const OrderRowActions = memo(function OrderRowActions({
           onSelect={(key) => onMove(order, key as OrderStatus)}
         />
       )}
-
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={PenLine}
-        iconOnly
-        aria-label="编辑"
-        onClick={onEdit}
-      />
     </div>
   )
 })
