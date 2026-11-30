@@ -5,15 +5,12 @@ import {
   ListTodo,
   MoreHorizontal,
   Play,
-  Plus,
   PlusCircle,
   Search,
-  Trash2,
   X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { DataTable, Tag, type DataTableColumn } from '@/components/ui/data'
-import { FormInput } from '@/components/ui/form'
 import { modalConfirm } from '@/components/ui/ModalConfirm'
 import { Dropdown } from '@/components/ui/overlay'
 import {
@@ -28,11 +25,10 @@ import { daysUntilLabel, workbench } from '@/domain/workbench'
 import { actionLabel, nextStatuses, payoutVoid, NO_PAYOUT } from '@/domain/status'
 import { cn } from '@/lib/utils'
 import { yuan, yuan2 } from '@/lib/format'
-import { useFreeTodosStore, type FreeTodo } from '@/store/useFreeTodosStore'
 
 const PAGE = 24
 
-type Tab = 'all' | 'chase' | 'due'
+type Tab = 'all' | 'open' | 'due'
 
 const statusTone: Record<OrderStatus, 'brand' | 'warning' | 'success' | 'danger' | 'default'> = {
   待处理: 'warning',
@@ -42,7 +38,7 @@ const statusTone: Record<OrderStatus, 'brand' | 'warning' | 'success' | 'danger'
   已取消: 'default',
 }
 
-type TodoRow = Order & { dueLabel?: string; section: 'chase' | 'due' | 'today' }
+type TodoRow = Order & { dueLabel?: string; section: 'open' | 'due' }
 
 export default function TodoPage() {
   const orders = useOrdersStore((s) => s.orders)
@@ -56,38 +52,35 @@ export default function TodoPage() {
   const [searchParams] = useSearchParams()
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<Tab>('all')
-  const [normalLimit, setNormalLimit] = useState(PAGE)
+  const [openLimit, setOpenLimit] = useState(PAGE)
   const [expireLimit, setExpireLimit] = useState(PAGE)
 
   useEffect(() => {
     const raw = searchParams.get('tab')
-    if (raw === 'chase' || raw === 'due' || raw === 'all') setTab(raw)
+    // 旧书签 ?tab=chase 落到未完成，不再单独分催单
+    if (raw === 'open' || raw === 'chase') setTab('open')
+    else if (raw === 'due' || raw === 'all') setTab(raw)
   }, [searchParams])
 
   const model = useMemo(() => workbench(orders, settings, query), [orders, settings, query])
   const searching = Boolean(query.trim())
   const follow = model.todoCount
-  const showNormal = tab === 'all' || tab === 'chase'
+  const showOpen = tab === 'all' || tab === 'open'
   const showDue = tab === 'all' || tab === 'due'
-  const visibleNormal = showNormal ? model.openNormal : []
+  const visibleOpen = showOpen ? model.open : []
   const visibleDue = showDue ? model.expiring : []
-  const visibleToday = tab === 'all' ? model.openToday : []
-  const quiet = visibleNormal.length === 0 && visibleDue.length === 0 && visibleToday.length === 0
+  const quiet = visibleOpen.length === 0 && visibleDue.length === 0
 
   // 到手：dd-money-gold = 品牌柔粉 #D8A0BC（同 Orders da437eb / Customers）
   const meta =
     orders.length === 0
-      ? '催单 + 进行中托管到期'
+      ? '未完成 + 进行中托管到期'
       : [
           `今日完成 ${model.doneTodayCount}`,
           <>
             今日到手 <span className="dd-money-gold">{yuan(model.todayPayout)}</span>
           </>,
-          follow
-            ? `待收口 ${follow}`
-            : model.openTodayCount
-              ? `今日未完成 ${model.openTodayCount}`
-              : '催单和到期都已清完',
+          follow ? `待收口 ${follow}` : '待办都已清完',
           searching
             ? model.matchCount
               ? `${model.matchCount} 条匹配`
@@ -135,13 +128,13 @@ export default function TodoPage() {
     })
   }
 
-  const chaseRows: TodoRow[] = useMemo(
+  const openRows: TodoRow[] = useMemo(
     () =>
-      visibleNormal.slice(0, normalLimit).map((o) => ({
+      visibleOpen.slice(0, openLimit).map((o) => ({
         ...o,
-        section: 'chase' as const,
+        section: 'open' as const,
       })),
-    [visibleNormal, normalLimit],
+    [visibleOpen, openLimit],
   )
 
   const dueRows: TodoRow[] = useMemo(
@@ -154,18 +147,9 @@ export default function TodoPage() {
     [visibleDue, expireLimit, model.today],
   )
 
-  const todayRows: TodoRow[] = useMemo(
-    () =>
-      visibleToday.map((o) => ({
-        ...o,
-        section: 'today' as const,
-      })),
-    [visibleToday],
-  )
-
   const allRows: TodoRow[] = useMemo(
-    () => [...todayRows, ...chaseRows, ...dueRows],
-    [todayRows, chaseRows, dueRows],
+    () => [...openRows, ...dueRows],
+    [openRows, dueRows],
   )
 
   const showTypeCol = tab === 'all'
@@ -180,12 +164,8 @@ export default function TodoPage() {
         width: '8%',
         align: 'center',
         render: (r) => (
-          <Tag
-            tone={
-              r.section === 'chase' ? 'warning' : r.section === 'due' ? 'brand' : 'info'
-            }
-          >
-            {r.section === 'chase' ? '催单' : r.section === 'due' ? '到期' : '今日新单'}
+          <Tag tone={r.section === 'due' ? 'brand' : 'default'}>
+            {r.section === 'due' ? '到期' : '未完成'}
           </Tag>
         ),
       })
@@ -292,19 +272,24 @@ export default function TodoPage() {
 
   const emptyReason = searching
     ? `没有符合「${query.trim()}」的待办`
-    : tab === 'chase'
-      ? '没有待催的普通单'
+    : tab === 'open'
+      ? '没有未完成的订单'
       : tab === 'due'
         ? '没有即将到期的进行中托管'
-        : '没有要催或到期的单'
+        : '没有待办订单'
 
   const emptyHint = searching
-    ? '试试清空搜索，或切换催单 / 到期'
-    : tab === 'chase'
-      ? '普通单进入待处理 / 进行中后会出现在这里'
+    ? '试试清空搜索，或切换未完成 / 到期'
+    : tab === 'open'
+      ? '待处理或进行中的订单会出现在这里'
       : tab === 'due'
         ? '进行中托管进入到期窗口后会出现在这里'
-        : '当天新记的未完成单会列在「今日未完成」里，明天才进入催单'
+        : '未完成和即将到期的托管会出现在这里'
+
+  const resetLimits = () => {
+    setOpenLimit(PAGE)
+    setExpireLimit(PAGE)
+  }
 
   const emptyBlock = (
     <div className="py-16 text-center text-muted-foreground">
@@ -318,8 +303,7 @@ export default function TodoPage() {
             variant="secondary"
             onClick={() => {
               setQuery('')
-              setNormalLimit(PAGE)
-              setExpireLimit(PAGE)
+              resetLimits()
             }}
           >
             清空搜索
@@ -331,8 +315,7 @@ export default function TodoPage() {
             variant="secondary"
             onClick={() => {
               setTab('all')
-              setNormalLimit(PAGE)
-              setExpireLimit(PAGE)
+              resetLimits()
             }}
           >
             看全部待办
@@ -345,30 +328,30 @@ export default function TodoPage() {
     </div>
   )
 
-  const moreNormal = visibleNormal.length > normalLimit
+  const moreOpen = visibleOpen.length > openLimit
   const moreDue = visibleDue.length > expireLimit
   const loadMore = (
     <>
-      {tab === 'all' && (moreNormal || moreDue) ? (
+      {tab === 'all' && (moreOpen || moreDue) ? (
         <div className="flex justify-center pt-1">
           <Button
             variant="secondary"
             onClick={() => {
-              if (moreNormal) setNormalLimit((n) => n + PAGE)
+              if (moreOpen) setOpenLimit((n) => n + PAGE)
               if (moreDue) setExpireLimit((n) => n + PAGE)
             }}
           >
             加载更多（还有{' '}
-            {(moreNormal ? visibleNormal.length - normalLimit : 0) +
+            {(moreOpen ? visibleOpen.length - openLimit : 0) +
               (moreDue ? visibleDue.length - expireLimit : 0)}{' '}
             单）
           </Button>
         </div>
       ) : null}
-      {tab === 'chase' && moreNormal ? (
+      {tab === 'open' && moreOpen ? (
         <div className="flex justify-center pt-1">
-          <Button variant="secondary" onClick={() => setNormalLimit((n) => n + PAGE)}>
-            加载更多（还有 {visibleNormal.length - normalLimit} 单）
+          <Button variant="secondary" onClick={() => setOpenLimit((n) => n + PAGE)}>
+            加载更多（还有 {visibleOpen.length - openLimit} 单）
           </Button>
         </div>
       ) : null}
@@ -383,7 +366,7 @@ export default function TodoPage() {
   )
 
   return (
-    <div className="ds-page--console ds-page--pin">
+    <div className="ds-page--console">
       <div className="l2g-orders-head">
         <div className="l2g-orders-head__title-group">
           <h1 className="l2g-orders-head__title title">待办</h1>
@@ -397,23 +380,20 @@ export default function TodoPage() {
       </div>
 
       {orders.length === 0 ? (
-        <>
-          <div className="table-container l2g-table">
-            <div className="py-16 text-center text-muted-foreground">
-              <ListTodo size={36} className="mx-auto mb-3 opacity-30" />
-              <p className="text-sm text-foreground/80">还没有订单</p>
-              <p className="ds-caption mt-1">
-                记第一单后，催单与进行中托管到期会出现在这里
-              </p>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                <Button size="sm" variant="primary" icon={PlusCircle} onClick={openNew}>
-                  新建订单
-                </Button>
-              </div>
+        <div className="table-container l2g-table">
+          <div className="py-16 text-center text-muted-foreground">
+            <ListTodo size={36} className="mx-auto mb-3 opacity-30" />
+            <p className="text-sm text-foreground/80">还没有订单</p>
+            <p className="ds-caption mt-1">
+              记第一单后，未完成与进行中托管到期会出现在这里
+            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <Button size="sm" variant="primary" icon={PlusCircle} onClick={openNew}>
+                新建订单
+              </Button>
             </div>
           </div>
-          <FreeTodosPanel />
-        </>
+        </div>
       ) : (
         <>
           <div className="l2g-filter-bar">
@@ -421,7 +401,7 @@ export default function TodoPage() {
               {(
                 [
                   { id: 'all' as Tab, label: '全部', count: follow },
-                  { id: 'chase' as Tab, label: '催单', count: model.chaseCount },
+                  { id: 'open' as Tab, label: '未完成', count: model.openCount },
                   { id: 'due' as Tab, label: '到期', count: model.dueCount },
                 ] as const
               ).map((t) => (
@@ -435,8 +415,7 @@ export default function TodoPage() {
                   }
                   onClick={() => {
                     setTab(t.id)
-                    setNormalLimit(PAGE)
-                    setExpireLimit(PAGE)
+                    resetLimits()
                   }}
                 >
                   {t.label}
@@ -456,8 +435,7 @@ export default function TodoPage() {
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value)
-                    setNormalLimit(PAGE)
-                    setExpireLimit(PAGE)
+                    resetLimits()
                   }}
                 />
                 {query.trim() ? (
@@ -467,8 +445,7 @@ export default function TodoPage() {
                     aria-label="清除搜索"
                     onClick={() => {
                       setQuery('')
-                      setNormalLimit(PAGE)
-                      setExpireLimit(PAGE)
+                      resetLimits()
                     }}
                   >
                     <X size={14} />
@@ -495,12 +472,12 @@ export default function TodoPage() {
             </section>
           ) : (
             <>
-              {tab === 'chase' && visibleNormal.length > 0 ? (
+              {tab === 'open' && visibleOpen.length > 0 ? (
                 <section className="flex flex-col gap-2">
                   <div className="table-container l2g-table">
                     <DataTable
                       columns={columns}
-                      data={chaseRows}
+                      data={openRows}
                       rowKey={(r) => r.id}
                       compact
                       onRowClick={(r) => openEdit(r.id)}
@@ -525,133 +502,7 @@ export default function TodoPage() {
               ) : null}
             </>
           )}
-
-          <FreeTodosPanel />
         </>
-      )}
-    </div>
-  )
-}
-
-function FreeTodosPanel() {
-  const items = useFreeTodosStore((s) => s.items)
-  const add = useFreeTodosStore((s) => s.add)
-  const toggle = useFreeTodosStore((s) => s.toggle)
-  const remove = useFreeTodosStore((s) => s.remove)
-  const clearDone = useFreeTodosStore((s) => s.clearDone)
-  const [draft, setDraft] = useState('')
-  const done = items.filter((it) => it.done).length
-
-  const submit = () => {
-    if (!add(draft)) return
-    setDraft('')
-  }
-
-  const columns: DataTableColumn<FreeTodo>[] = useMemo(
-    () => [
-      {
-        key: 'text',
-        title: '事项',
-        width: '78%',
-        align: 'center',
-        emphasis: 'primary',
-        render: (it) => (
-          <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              className={cn(
-                'flex h-5 w-5 shrink-0 items-center justify-center rounded border',
-                it.done
-                  ? 'border-brand bg-brand/15 text-brand'
-                  : 'border-border text-transparent',
-              )}
-              aria-label={it.done ? '标为未完成' : '标为完成'}
-              onClick={(e) => {
-                e.stopPropagation()
-                toggle(it.id)
-              }}
-            >
-              <Check size={12} />
-            </button>
-            <span
-              className={cn(
-                'min-w-0 truncate text-sm',
-                it.done && 'text-muted-foreground line-through',
-              )}
-              title={it.text}
-            >
-              {it.text}
-            </span>
-          </div>
-        ),
-      },
-      {
-        key: 'actions',
-        title: '操作',
-        width: '22%',
-        align: 'center',
-        render: (it) => (
-          <div
-            className="flex items-center justify-center gap-1"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={Trash2}
-              iconOnly
-              aria-label="删除"
-              onClick={() => remove(it.id)}
-            />
-          </div>
-        ),
-      },
-    ],
-    // toggle/remove are stable zustand actions
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  )
-
-  // 与催单/到期同皮：无 SectionHead 徽标，记条+密行表进同一 l2g-table
-  return (
-    <div className="table-container l2g-table dd-free-todos !mt-0">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border/60 px-1 pb-2.5">
-        <span className="shrink-0 text-sm text-muted-foreground">自由待办</span>
-        <span className="ds-caption shrink-0">本机备忘</span>
-        <div className="min-w-0 flex-1 basis-[12rem]">
-          <FormInput
-            placeholder="随手记一件事…"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                submit()
-              }
-            }}
-          />
-        </div>
-        <Button variant="secondary" size="sm" icon={Plus} onClick={submit} disabled={!draft.trim()}>
-          添加
-        </Button>
-        {done > 0 ? (
-          <Button size="sm" variant="ghost" onClick={() => clearDone()}>
-            清除已完成（{done}）
-          </Button>
-        ) : null}
-      </div>
-      {items.length === 0 ? (
-        <div className="py-10 text-center text-muted-foreground">
-          <p className="text-sm text-foreground/80">还没有自由待办</p>
-          <p className="ds-caption mt-1">和催单 / 到期同一工作台，备忘留在本机</p>
-        </div>
-      ) : (
-        <DataTable
-          columns={columns}
-          data={items}
-          rowKey={(r) => r.id}
-          compact
-        />
       )}
     </div>
   )

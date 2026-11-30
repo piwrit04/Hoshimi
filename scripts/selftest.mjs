@@ -541,13 +541,13 @@ assert(
   assert(workbench.expiryThreshold([]) === 7, 'expiryThreshold empty → 7')
   assert(workbench.expiryThreshold([1, 3]) === 3, 'expiryThreshold max')
   const wb = workbench.workbench(demo.orders, demo.settings, '', when)
-  assert(wb.chaseCount >= 1, `workbench chaseCount ${wb.chaseCount}`)
+  assert(wb.openCount >= 1, `workbench openCount ${wb.openCount}`)
   assert(wb.dueCount >= 1, `workbench dueCount ${wb.dueCount}`)
-  assert(wb.followCount === wb.chaseCount + wb.dueCount, 'follow = chase + due')
-  assert(wb.todoCount === wb.followCount + wb.openTodayCount, 'todoCount = follow + openToday')
+  assert(wb.todoCount === wb.openCount + wb.dueCount, 'todoCount = open + due')
   const wbQ = workbench.workbench(demo.orders, demo.settings, '___no_match___', when)
   assert(wbQ.matchCount === 0, 'workbench search miss')
-  assert(wbQ.followCount === wb.followCount, 'search does not shrink followCount')
+  assert(wbQ.openCount === wb.openCount, 'search does not shrink openCount')
+  assert(wbQ.dueCount === wb.dueCount, 'search does not shrink dueCount')
   assert(workbench.daysUntilLabel(wb.today, null) === '未设到期日', 'missing endDate label')
   const noOffset = workbench.workbench(demo.orders, { expiryOffsets: [] }, '', when)
   assert(noOffset.threshold === 7, 'empty offsets still remind within 7d')
@@ -579,32 +579,36 @@ assert(
     completedAt: null,
   }
   assert(
-    workbench.workbench([todayInProgress], demo.settings, '', when).chaseCount === 0,
-    'same-day 进行中 is not 催单',
+    workbench.workbench([todayInProgress], demo.settings, '', when).openCount === 1,
+    'same-day 进行中 still appears in open',
   )
   assert(
-    workbench.workbench([todayWaiting], demo.settings, '', when).chaseCount === 0,
-    'same-day 待处理 is not 催单',
+    workbench.workbench([todayWaiting], demo.settings, '', when).openCount === 1,
+    'same-day 待处理 still appears in open',
   )
   assert(
-    workbench.workbench([yesterdayInProgress], demo.settings, '', when).chaseCount === 1,
-    'previous-day 进行中 is 催单',
+    workbench.workbench([yesterdayInProgress], demo.settings, '', when).openCount === 1,
+    'previous-day 进行中 still appears in open (no longer a 催单 bucket)',
   )
-  const mixedChase = workbench.workbench(
+  const mixedOpen = workbench.workbench(
     [todayInProgress, yesterdayInProgress],
     demo.settings,
     '',
     when,
   )
-  assert(mixedChase.chaseCount === 1, 'today + yesterday → only yesterday is 催单')
-  assert(mixedChase.openNormal.every((o) => o.id === 'qa-chase-yday'), 'openNormal lists only chase orders')
+  assert(mixedOpen.openCount === 2, 'today + yesterday unfinished ordinary both appear in open')
+  assert(
+    mixedOpen.open.map((o) => o.id).sort().join(',') === 'qa-chase-today,qa-chase-yday',
+    'open lists both same-day and overnight unfinished ordinary orders',
+  )
   const todayOnly = workbench.workbench([todayInProgress, todayWaiting], demo.settings, '', when)
-  assert(todayOnly.chaseCount === 0, 'today-only is not 催单')
-  assert(todayOnly.openTodayCount === 2, 'same-day open orders surface as openToday')
-  assert(todayOnly.openToday.map((o) => o.id).sort().join(',') === 'qa-chase-today,qa-chase-today-wait', 'openToday lists both same-day open orders')
-  assert(mixedChase.openTodayCount === 1 && mixedChase.openToday[0].id === 'qa-chase-today', 'mixed: today goes to openToday, yesterday stays 催单')
-  assert(mixedChase.followCount === mixedChase.chaseCount + mixedChase.dueCount, 'followCount still excludes same-day open')
-  assert(mixedChase.todoCount === mixedChase.followCount + mixedChase.openTodayCount, 'todoCount includes same-day open')
+  assert(todayOnly.openCount === 2, 'same-day open orders surface in open')
+  assert(
+    todayOnly.open.map((o) => o.id).sort().join(',') === 'qa-chase-today,qa-chase-today-wait',
+    'open lists both same-day open orders',
+  )
+  assert(mixedOpen.dueCount === 0, 'ordinary-only fixture has no due custody')
+  assert(mixedOpen.todoCount === mixedOpen.openCount + mixedOpen.dueCount, 'todoCount = open + due')
 
   const dayTrend = dashboard.incomeTrend(demo, 'day', when)
   const tip = dashboard.incomeSmartTip(dash.kpis, dayTrend)

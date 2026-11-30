@@ -50,7 +50,7 @@ import { daysBetween, todayISO } from '@/domain/dates'
 import { cn } from '@/lib/utils'
 
 /*
- * 订单列表：筛选 / 排序记住在模块级；深链 query 整组替换筛选；无参进页重置未完成。
+ * 订单列表：筛选 / 排序记住在模块级；深链 query 整组替换筛选；无参进页重置为全部状态。
  * 点行编辑；开始 / 完成主按钮。
  */
 
@@ -108,7 +108,7 @@ type OrdersListState = {
 
 const ordersListState: OrdersListState = {
   type: 'all',
-  mode: 'open',
+  mode: 'all',
   platform: 'all',
   period: 'all',
   search: '',
@@ -143,7 +143,7 @@ export default function Orders() {
     .map((k) => `${k}=${searchParams.get(k) ?? ''}`)
     .join('&')
 
-  // 深链 vs 侧栏：有筛选 query 时整组替换（不与记忆合并）；无 query 时回到默认未完成/全部时间。
+  // 深链 vs 侧栏：有筛选 query 时整组替换（不与记忆合并）；无 query 时回到默认全部状态/不限时间。
   // 依赖 filterQueryKey，已在订单页时点概览深链也会重算。query 保留在地址栏，侧栏进 /orders 才能清掉并重置。
   useEffect(() => {
     const modeQ = searchParams.get('mode') as OrderMode | null
@@ -153,7 +153,7 @@ export default function Orders() {
     const hasDeeplink = Boolean(modeQ || periodQ || typeQ || anchorQ)
 
     if (hasDeeplink) {
-      let nextMode: OrderMode = 'open'
+      let nextMode: OrderMode = 'all'
       let nextPeriod: Period = 'all'
       let nextType: OrderType | 'all' = 'all'
       let nextAnchor: PeriodAnchor = 'createdAt'
@@ -187,14 +187,14 @@ export default function Orders() {
       return
     }
 
-    // 侧栏/无参进入：默认未完成 + 清时间锚和排序，不沿用上次深链（如今日到手的完成时间）
-    setModeState('open')
+    // 侧栏/无参进入：默认全部状态 + 清时间锚和排序，不沿用上次深链（如今日到手的完成时间）
+    setModeState('all')
     setPeriodState('all')
     setPeriodAnchor('createdAt')
     setSortByState('createdAt')
     setSortDirState('desc')
     writeListState({
-      mode: 'open',
+      mode: 'all',
       period: 'all',
       sortBy: 'createdAt',
       sortDir: 'desc',
@@ -430,7 +430,7 @@ export default function Orders() {
       : `共 ${rows.length} 单`
   const hasFilter =
     type !== 'all' ||
-    mode !== 'open' ||
+    mode !== 'all' ||
     platform !== 'all' ||
     period !== 'all' ||
     search.trim().length > 0
@@ -466,7 +466,7 @@ export default function Orders() {
 
   const resetFilters = () => {
     setType('all')
-    setMode('open')
+    setMode('all')
     setPlatform('all')
     setPeriod('all')
     setSearch('')

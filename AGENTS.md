@@ -355,5 +355,5 @@ npm run dev            # 或 npm run preview
 | 勾选列要像复选框 | `data-col="select"` + overflow visible，勿裁成「…」 |
 | 下拉不要挡住合计 | `FormSelect` 必要时向上翻，避开 `.dd-order-lines__total` |
 | 切页内容立刻清晰 | 不要整页淡入；页面壳不加 `ds-rise` |
-| 当天新记的普通单不当催 | `workbench`：创建日早于今天才进催单；`selftest` |
+| 待办不再按催单分桶，隔夜未完成仍出现在未完成列表 | `workbench` 的 `open` / `todoCount`；`selftest` |
 | 工作台待办不要大片留白 | 密列表行，不用 auto-fill 空轨道 |
