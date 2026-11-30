@@ -506,6 +506,7 @@ export function FormSelect({
   const wrapRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const lastWheelAt = useRef(0)
   const autoId = useId()
 
   const current = options.find((o) => o.value === value) ?? null
@@ -531,7 +532,10 @@ export function FormSelect({
     const curIdx = filtered.findIndex((o) => o.value === value)
     setActiveIndex(curIdx >= 0 ? curIdx : -1)
 
-    const stopScroll = listenOutsideScroll(menuRef.current, updatePos)
+    const stopScroll = listenOutsideScroll(menuRef.current, () => {
+      setOpen(false)
+      setQuery('')
+    })
     const onResize = () => updatePos()
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node
@@ -541,20 +545,21 @@ export function FormSelect({
       setQuery('')
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false)
-        setQuery('')
-      }
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      setOpen(false)
+      setQuery('')
     }
     window.addEventListener('resize', onResize)
     document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
+    document.addEventListener('keydown', onKey, true)
     return () => {
       window.cancelAnimationFrame(raf)
       stopScroll()
       window.removeEventListener('resize', onResize)
       document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('keydown', onKey, true)
     }
   }, [open])
 
@@ -591,6 +596,8 @@ export function FormSelect({
         break
       }
       case 'Escape':
+        e.preventDefault()
+        e.stopPropagation()
         setOpen(false)
         setQuery('')
         break
@@ -662,6 +669,9 @@ export function FormSelect({
                 minWidth: Math.max(pos.width, 128),
               }}
               role="listbox"
+              onWheel={() => {
+                lastWheelAt.current = Date.now()
+              }}
             >
               <div className="dd-popover dd-popover--plain overflow-hidden">
                 {filterable && (
@@ -690,6 +700,7 @@ export function FormSelect({
                       data-active={activeIndex === idx}
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => {
+                        if (Date.now() - lastWheelAt.current < 400) return
                         onChange(o.value)
                         setOpen(false)
                         setQuery('')
@@ -1079,6 +1090,7 @@ export function FormAutoComplete({
   const wrapRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLInputElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const lastWheelAt = useRef(0)
   const autoId = useId()
 
   /* 没输入过就不弹：一聚焦就铺一屏候选很吵 */
@@ -1098,7 +1110,7 @@ export function FormAutoComplete({
     updatePos()
     const raf = window.requestAnimationFrame(() => updatePos())
     setActiveIndex(-1)
-    const stopScroll = listenOutsideScroll(menuRef.current, updatePos)
+    const stopScroll = listenOutsideScroll(menuRef.current, () => setOpen(false))
     const onResize = () => updatePos()
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node
@@ -1106,13 +1118,21 @@ export function FormAutoComplete({
       if (wrapRef.current?.contains(t)) return
       setOpen(false)
     }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      setOpen(false)
+    }
     window.addEventListener('resize', onResize)
     document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey, true)
     return () => {
       window.cancelAnimationFrame(raf)
       stopScroll()
       window.removeEventListener('resize', onResize)
       document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey, true)
     }
   }, [open])
 
@@ -1138,6 +1158,8 @@ export function FormAutoComplete({
         break
       }
       case 'Escape':
+        e.preventDefault()
+        e.stopPropagation()
         setOpen(false)
         break
     }
@@ -1179,6 +1201,9 @@ export function FormAutoComplete({
                 minWidth: Math.max(pos.width, 128),
               }}
               role="listbox"
+              onWheel={() => {
+                lastWheelAt.current = Date.now()
+              }}
             >
               <div className="dd-popover dd-popover--plain overflow-hidden">
                 <div className="max-h-56 overflow-y-auto custom-scrollbar dd-menu">
@@ -1190,6 +1215,7 @@ export function FormAutoComplete({
                       data-active={activeIndex === idx}
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => {
+                        if (Date.now() - lastWheelAt.current < 400) return
                         onChange(s)
                         setOpen(false)
                         setTouched(false)

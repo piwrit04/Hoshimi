@@ -1124,6 +1124,7 @@
     box-shadow: var(--shadow-2);
     padding: var(--space-4);
     max-width: 300px;
+    overscroll-behavior: contain;
   }
   .dd-popover--plain {
     padding: 0;
@@ -1132,6 +1133,7 @@
 
   .dd-menu {
     @apply flex flex-col py-0;
+    overscroll-behavior: contain;
   }
   .dd-menu__item {
     @apply w-full flex items-center gap-2.5 text-sm text-left transition-colors;

@@ -74,6 +74,7 @@ export function Dropdown({
   const wrapRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLSpanElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const lastWheelAt = useRef(0)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   /** 可被键盘导航到的项（跳过 divider / label / disabled） */
@@ -101,7 +102,7 @@ export function Dropdown({
     updatePos()
     setActiveIndex(-1)
 
-    const stopScroll = listenOutsideScroll(menuRef.current, updatePos)
+    const stopScroll = listenOutsideScroll(menuRef.current, () => setOpen(false))
     const onResize = () => updatePos()
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node
@@ -110,16 +111,19 @@ export function Dropdown({
       setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      setOpen(false)
     }
     window.addEventListener('resize', onResize)
     document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
+    document.addEventListener('keydown', onKey, true)
     return () => {
       stopScroll()
       window.removeEventListener('resize', onResize)
       document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('keydown', onKey, true)
     }
   }, [open])
 
@@ -168,6 +172,7 @@ export function Dropdown({
         break
       case 'Escape':
         e.preventDefault()
+        e.stopPropagation()
         setOpen(false)
         break
     }
@@ -190,6 +195,9 @@ export function Dropdown({
           <div
             ref={menuRef}
             role="menu"
+            onWheel={() => {
+              lastWheelAt.current = Date.now()
+            }}
             className="fixed z-[var(--z-popover)]"
             style={{
               top: pos.top,
@@ -227,7 +235,10 @@ export function Dropdown({
                       onMouseEnter={() => {
                         if (!it.disabled) setActiveIndex(listIdx)
                       }}
-                      onClick={() => selectItem(idx)}
+                      onClick={() => {
+                        if (Date.now() - lastWheelAt.current < 400) return
+                        selectItem(idx)
+                      }}
                       className={cn('dd-menu__item', it.danger && 'dd-menu__item--danger')}
                     >
                       {Icon && <Icon size={15} />}
@@ -285,7 +296,7 @@ export function Popover({
   useEffect(() => {
     if (!open) return
     updatePos()
-    const stopScroll = listenOutsideScroll(popRef.current, updatePos)
+    const stopScroll = listenOutsideScroll(popRef.current, () => setOpen(false))
     const onResize = () => updatePos()
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node
@@ -294,16 +305,19 @@ export function Popover({
       setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      setOpen(false)
     }
     window.addEventListener('resize', onResize)
     document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
+    document.addEventListener('keydown', onKey, true)
     return () => {
       stopScroll()
       window.removeEventListener('resize', onResize)
       document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('keydown', onKey, true)
     }
   }, [open])
 

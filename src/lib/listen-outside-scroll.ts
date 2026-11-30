@@ -1,4 +1,4 @@
-/** 菜单自身滚动时不要重算定位，否则会一路 setState，下拉框一滑就卡。 */
+/** 页面或列表滚动时回调（用来关菜单）。菜单自己滚动不会触发，避免一滑就卡。 */
 export function listenOutsideScroll(menu: HTMLElement | null, onMove: () => void) {
   let ticking = false
   const onScroll = (e: Event) => {

@@ -20,6 +20,7 @@ import { Scrollbar } from '@/components/ui/Scrollbar';
 import { Badge } from '@/components/ui/data';
 import { useOrdersStore } from '@/store/useOrdersStore';
 import { workbench } from '@/domain/workbench';
+import { overlayDepth } from '@/lib/overlay-stack';
 
 /*
  * 侧栏 — Linear / Notion / Shopify admin 气质：
@@ -199,14 +200,14 @@ export function Sidebar({ showLogo = true }: { showLogo?: boolean }) {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isCollapsed) {
-        if (document.body.style.overflow !== 'hidden') {
-          toggleCollapse();
-        }
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+      if (e.key !== 'Escape' || isCollapsed || e.defaultPrevented) return
+      /* 下拉/对话框打开时 Esc 只关浮层，不收侧栏 */
+      if (overlayDepth() > 0) return
+      if (document.querySelector('[role="listbox"], [role="menu"], [role="dialog"]')) return
+      toggleCollapse()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
   }, [toggleCollapse, isCollapsed]);
 
   const primaryWithBadge = primaryNav.map((item) =>

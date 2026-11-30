@@ -545,6 +545,8 @@ localStorage("theme-storage")  →  zustand useThemeStore.mode ('dark' | 'light'
 - 暂缓：Cascader、Transfer、DatetimePicker 一体控件（可用 Date + Time 拼）。
 - 下拉（FormSelect / 客户联想 / Dropdown / Popover）打开不再做缩放动画；菜单自己滚动时不重算定位，避免一滑就卡。
 - 订单列表在「未完成」等非全部状态时，标题写成「未完成 N 单（全部 M 单）」，避免把筛选结果看成整本账少单。
+- 订单筛选默认文案不用「全部类型 / 全部渠道 / 全部时间」，改成「不限类型 / 不限渠道 / 不限时间」，避免和「全部状态」看成同一层意思。
+- Esc 关闭下拉时不收起侧栏；页面或列表滚动时关掉下拉，避免菜单停在原地、滚轮误选。
 
 ## Liver2Go 氛围（锁定）
 

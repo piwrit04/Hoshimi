@@ -73,7 +73,7 @@ const MODES: { id: OrderMode; label: string }[] = [
 ]
 
 const PERIODS: { id: Period; label: string }[] = [
-  { id: 'all', label: '全部时间' },
+  { id: 'all', label: '不限时间' },
   { id: 'today', label: '今天' },
   { id: '7d', label: '最近 7 天' },
   { id: 'month', label: '本月' },
@@ -81,7 +81,7 @@ const PERIODS: { id: Period; label: string }[] = [
 ]
 
 const TYPES: { id: OrderType | 'all'; label: string }[] = [
-  { id: 'all', label: '全部类型' },
+  { id: 'all', label: '不限类型' },
   { id: '普通', label: '普通' },
   { id: '托管', label: '托管' },
 ]
@@ -512,7 +512,7 @@ export default function Orders() {
               value={platform}
               onChange={(v) => setPlatform((v as Platform | 'all') ?? 'all')}
               options={[
-                { value: 'all', label: '全部渠道' },
+                { value: 'all', label: '不限渠道' },
                 { value: '微信', label: '微信' },
                 { value: '闲鱼', label: '闲鱼' },
               ]}
