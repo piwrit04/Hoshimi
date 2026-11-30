@@ -215,7 +215,7 @@ export default function Dashboard() {
           <div className="min-w-0">
             <h2 className="l2g-workbench__focus-title">待办订单</h2>
             <p className="l2g-workbench__focus-meta">
-              共 {wb.followCount + wb.openTodayCount} 条 · 托管 {wb.dueCount} · 普通 {wb.chaseCount}{wb.openTodayCount ? ` · 今日未完成 ${wb.openTodayCount}` : ''}
+              共 {wb.todoCount} 条 · 托管 {wb.dueCount} · 普通 {wb.chaseCount}{wb.openTodayCount ? ` · 今日未完成 ${wb.openTodayCount}` : ''}
             </p>
           </div>
           <div className="flex items-center gap-1 flex-wrap" role="tablist" aria-label="待办筛选" onKeyDown={onFocusTabKeyDown}>

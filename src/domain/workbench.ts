@@ -3,7 +3,8 @@
  *            + 进行中托管即将到期 / 未设到期日
  * 示例单规则同概览（statOrders）
  * 当天新记下的普通单（待处理 / 进行中）不当催，从下一个本地自然日起进入待催。
- * 这些单进入 openToday，供工作台 / 待办单独列出，不计入催单角标。
+ * 这些单进入 openToday，供工作台 / 待办单独列出，不计入催单（followCount）。
+ * 待办「全部」与侧栏工作台角标用 todoCount（催单 + 到期 + 今日未完成）。
  */
 
 import { daysBetween, sameLocalDay, todayISO } from '@/domain/dates'
@@ -84,6 +85,7 @@ export function workbench(
     dueCount: expiringAll.length,
     followCount: openNormalAll.length + expiringAll.length,
     openTodayCount: openTodayAll.length,
+    todoCount: openNormalAll.length + expiringAll.length + openTodayAll.length,
     matchCount: openNormal.length + expiring.length + openToday.length,
   }
 }

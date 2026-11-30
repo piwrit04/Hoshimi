@@ -544,6 +544,7 @@ assert(
   assert(wb.chaseCount >= 1, `workbench chaseCount ${wb.chaseCount}`)
   assert(wb.dueCount >= 1, `workbench dueCount ${wb.dueCount}`)
   assert(wb.followCount === wb.chaseCount + wb.dueCount, 'follow = chase + due')
+  assert(wb.todoCount === wb.followCount + wb.openTodayCount, 'todoCount = follow + openToday')
   const wbQ = workbench.workbench(demo.orders, demo.settings, '___no_match___', when)
   assert(wbQ.matchCount === 0, 'workbench search miss')
   assert(wbQ.followCount === wb.followCount, 'search does not shrink followCount')
@@ -603,6 +604,7 @@ assert(
   assert(todayOnly.openToday.map((o) => o.id).sort().join(',') === 'qa-chase-today,qa-chase-today-wait', 'openToday lists both same-day open orders')
   assert(mixedChase.openTodayCount === 1 && mixedChase.openToday[0].id === 'qa-chase-today', 'mixed: today goes to openToday, yesterday stays 催单')
   assert(mixedChase.followCount === mixedChase.chaseCount + mixedChase.dueCount, 'followCount still excludes same-day open')
+  assert(mixedChase.todoCount === mixedChase.followCount + mixedChase.openTodayCount, 'todoCount includes same-day open')
 
   const dayTrend = dashboard.incomeTrend(demo, 'day', when)
   const tip = dashboard.incomeSmartTip(dash.kpis, dayTrend)

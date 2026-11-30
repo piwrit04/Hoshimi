@@ -176,7 +176,7 @@ export function Sidebar({ showLogo = true }: { showLogo?: boolean }) {
   const addToast = useToastStore((s) => s.addToast);
   const orders = useOrdersStore((s) => s.orders);
   const settings = useOrdersStore((s) => s.settings);
-  const todoBadge = workbench(orders, settings, '').followCount;
+  const todoBadge = workbench(orders, settings, '').todoCount;
   const eggClicks = useRef(0);
   const eggTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 

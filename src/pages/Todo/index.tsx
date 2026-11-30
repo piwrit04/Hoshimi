@@ -66,7 +66,7 @@ export default function TodoPage() {
 
   const model = useMemo(() => workbench(orders, settings, query), [orders, settings, query])
   const searching = Boolean(query.trim())
-  const follow = model.followCount
+  const follow = model.todoCount
   const showNormal = tab === 'all' || tab === 'chase'
   const showDue = tab === 'all' || tab === 'due'
   const visibleNormal = showNormal ? model.openNormal : []
