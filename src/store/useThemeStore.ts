@@ -2,10 +2,13 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 export type ThemeMode = 'system' | 'dark' | 'light'
+export type UiFont = 'maple' | 'system'
 
 interface ThemeState {
   mode: ThemeMode
+  font: UiFont
   setMode: (mode: ThemeMode) => void
+  setFont: (font: UiFont) => void
 }
 
 // 获取初始主题，与 index.html 预挂载脚本保持一致
@@ -33,9 +36,21 @@ export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
       mode: getInitialTheme(),
+      font: 'maple',
       setMode: (mode) => set({ mode }),
+      setFont: (font) => set({ font }),
     }),
-    { name: 'theme-storage' }
-  )
+    {
+      name: 'theme-storage',
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<ThemeState>
+        return {
+          ...current,
+          ...saved,
+          font: saved.font === 'system' ? 'system' : 'maple',
+        }
+      },
+    },
+  ),
 )
 

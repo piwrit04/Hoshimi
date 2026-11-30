@@ -278,7 +278,7 @@ export function Sidebar({ showLogo = true }: { showLogo?: boolean }) {
 
       <Scrollbar className="min-h-0 flex-1" contentClassName="flex flex-col gap-5 px-3 py-3">
         <nav aria-label="主导航">
-          <NavSection label="工作台" items={primaryWithBadge} isCollapsed={isCollapsed} />
+          <NavSection items={primaryWithBadge} isCollapsed={isCollapsed} />
         </nav>
       </Scrollbar>
 

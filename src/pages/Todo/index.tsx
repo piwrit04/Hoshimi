@@ -383,7 +383,7 @@ export default function TodoPage() {
   )
 
   return (
-    <div className="ds-page--console">
+    <div className="ds-page--console ds-page--pin">
       <div className="l2g-orders-head">
         <div className="l2g-orders-head__title-group">
           <h1 className="l2g-orders-head__title title">待办</h1>
@@ -614,7 +614,7 @@ function FreeTodosPanel() {
 
   // 与催单/到期同皮：无 SectionHead 徽标，记条+密行表进同一 l2g-table
   return (
-    <div className="table-container l2g-table !mt-0">
+    <div className="table-container l2g-table dd-free-todos !mt-0">
       <div className="flex flex-wrap items-center gap-2 border-b border-border/60 px-1 pb-2.5">
         <span className="shrink-0 text-sm text-muted-foreground">自由待办</span>
         <span className="ds-caption shrink-0">本机备忘</span>

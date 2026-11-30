@@ -13,10 +13,11 @@ import Customers from "@/pages/Customers";
 import Todo from "@/pages/Todo";
 import NotFound from "@/pages/NotFound";
 import SetupWizard from "@/pages/Setup/SetupWizard";
-import { ComponentsPreviewShell } from "@/pages/Components/PreviewShell";
 
-/* 组件预览体积大且只在开发时看：按需加载，主包更小、启动更快 */
-const ComponentsPage = lazy(() => import("@/pages/Components"));
+/* 组件预览只在开发时加载；生产包关掉这条路由 */
+const ComponentsPage = import.meta.env.DEV
+  ? lazy(() => import("@/pages/Components"))
+  : null;
 
 function readSeedFlag(): boolean {
   try {
@@ -92,14 +93,18 @@ export function App() {
               <Route path="/todo" element={<Todo />} />
               <Route path="/customers" element={<Customers />} />
               <Route path="/customers/:customerId" element={<Customers />} />
-              <Route
-                path="/components"
-                element={
-                  <Suspense fallback={<ComponentsPreviewShell />}>
-                    <ComponentsPage />
-                  </Suspense>
-                }
-              />
+              {import.meta.env.DEV && ComponentsPage ? (
+                <Route
+                  path="/components"
+                  element={
+                    <Suspense fallback={<div className="ds-page p-6 text-sm text-muted-foreground">加载组件预览…</div>}>
+                      <ComponentsPage />
+                    </Suspense>
+                  }
+                />
+              ) : (
+                <Route path="/components" element={<Navigate to="/dashboard" replace />} />
+              )}
               <Route path="/settings" element={<Settings />} />
               <Route path="*" element={<NotFound />} />
             </Route>

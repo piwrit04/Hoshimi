@@ -473,14 +473,19 @@ export default function Orders() {
   }
 
   return (
-    <div className="ds-page--console">
+    <div className="ds-page--console ds-page--pin">
       <div className="l2g-orders-head">
         <div className="l2g-orders-head__title-group">
           <h1 className="l2g-orders-head__title title">订单管理</h1>
           <p className="l2g-orders-head__sub subtitle">
-            {countText} · 流水 {yuan(total)} ·{' '}
-            <span className="dd-money-gold">到手 {yuan(payout)}</span>
-            （不含退款 / 取消）
+            {countText} · 流水 {yuan(total)}
+            {payout > 0 || rows.some((o) => o.status === '已完成') ? (
+              <>
+                {' '}
+                · <span className="dd-money-gold">到手 {yuan(payout)}</span>
+                （不含退款 / 取消）
+              </>
+            ) : null}
           </p>
         </div>
         <div className="l2g-orders-head__actions">
@@ -850,14 +855,20 @@ function OrderPlatformCell({ order }: { order: Order }) {
   )
 }
 
-/** 金额主行 · 到手金（作废单不显示到手行） */
+/** 金额主行 · 只有已完成显示到手；取消 / 退款 / 未完成显示 — */
 function OrderMoneyCell({ order }: { order: Order }) {
+  const showPayout = order.status === '已完成'
   return (
     <div className="dd-cell-dual">
       <div className="dd-cell-dual__top tabular-nums dd-money-flow">{yuan2(order.amount)}</div>
-      {payoutVoid(order) ? null : (
-        <div className="dd-cell-dual__bot tabular-nums dd-money-gold">{yuan2(order.payout)}</div>
-      )}
+      <div
+        className={cn(
+          'dd-cell-dual__bot tabular-nums',
+          showPayout ? 'dd-money-gold' : 'text-muted-foreground',
+        )}
+      >
+        {showPayout ? yuan2(order.payout) : '—'}
+      </div>
     </div>
   )
 }

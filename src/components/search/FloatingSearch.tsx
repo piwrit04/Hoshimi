@@ -7,6 +7,7 @@ import { useOrdersStore } from "@/store/useOrdersStore";
 import { useNewOrderStore } from "@/store/useNewOrderStore";
 import { buildLedgerIndex, searchLedger, type LedgerSearchHit } from "@/lib/ledgerSearch";
 import { useNavigate } from "react-router-dom";
+import { pushOverlay } from "@/lib/overlay-stack";
 
 /*
  * 全局搜索面板（Ctrl/⌘ + K）。
@@ -85,17 +86,21 @@ export function FloatingSearch() {
     if (!isDragging) localStorage.setItem("search-window-pos", JSON.stringify(position));
   }, [position, isDragging]);
 
-  /* 快捷键 */
+  /* 快捷键：打开搜索仍走 Ctrl/⌘+K；Esc 计入浮层栈，避免连带收起侧栏 */
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
         useSearchStore.getState().toggleSearch();
       }
-      if (e.key === "Escape" && isOpen) closeSearch();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    return pushOverlay(closeSearch);
   }, [isOpen, closeSearch]);
 
   /* 关闭时清空输入，下次打开是干净的 */
@@ -109,6 +114,9 @@ export function FloatingSearch() {
 
           <motion.div
             ref={windowRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="全局搜索"
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}

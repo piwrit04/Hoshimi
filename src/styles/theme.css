@@ -385,3 +385,13 @@ html:not([data-theme="light"]) {
 html[data-theme="light"] {
   color-scheme: light;
 }
+
+
+/* 系统字体：设置「界面字体」切换用，默认仍是 Maple UI */
+:root[data-font="system"] {
+  --font-sans: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans SC", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --font-num: "Segoe UI", "Microsoft YaHei", "PingFang SC", ui-sans-serif, system-ui, sans-serif;
+}

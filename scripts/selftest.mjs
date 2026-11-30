@@ -33,6 +33,7 @@ try {
   const importPlan = await server.ssrLoadModule('/src/domain/import-plan.ts')
   const excel = await server.ssrLoadModule('/src/domain/excel.ts')
   const dashboard = await server.ssrLoadModule('/src/domain/dashboard.ts')
+  const dates = await server.ssrLoadModule('/src/domain/dates.ts')
   const workbench = await server.ssrLoadModule('/src/domain/workbench.ts')
   const selectors = await server.ssrLoadModule('/src/domain/selectors.ts')
 
@@ -503,6 +504,38 @@ assert(
   const dash = dashboard.dashboard(demo, when)
   assert(dash.kpis.custodyActive >= 1, `dashboard custodyActive ${dash.kpis.custodyActive}`)
   assert(dash.kpis.revenueThisMonth >= 0, 'dashboard revenue defined')
+  const voidIds = new Set(
+    demo.orders.filter((o) => o.status === '已取消' || o.status === '已退款').map((o) => o.id),
+  )
+  assert(
+    dash.lists.newThisMonth.every((o) => !voidIds.has(o.id)),
+    'newThisMonth list excludes 取消/退款',
+  )
+  const cancelledThisMonth = {
+    ...demo,
+    orders: [
+      ...demo.orders,
+      {
+        ...demo.orders[0],
+        id: 'selftest-cancel-month',
+        orderNo: 'NTE-CANCEL-M',
+        status: '已取消',
+        createdAt: '2026-10-10T08:00:00+08:00',
+        completedAt: undefined,
+      },
+    ],
+  }
+  const dashCancel = dashboard.dashboard(cancelledThisMonth, when)
+  assert(
+    dashCancel.kpis.newThisMonth === dash.kpis.newThisMonth,
+    `newThisMonth ignores 已取消 (${dashCancel.kpis.newThisMonth} vs ${dash.kpis.newThisMonth})`,
+  )
+  const atHour = (h) => new Date(`2026-11-30T${String(h).padStart(2, '0')}:00:00+08:00`)
+  assert(dates.greeting(atHour(10)) === '上午好', '10:00 greeting is 上午好')
+  assert(dates.greeting(atHour(11)) === '上午好', '11:00 greeting is 上午好')
+  assert(dates.greeting(atHour(12)) === '中午好', '12:00 greeting is 中午好')
+  assert(dates.dayPeriod(atHour(11)) === 'forenoon', '11:00 dayPeriod is forenoon')
+  assert(dates.dayPeriod(atHour(12)) === 'noon', '12:00 dayPeriod is noon')
 
   // --- workbench / 待办 ---
   assert(workbench.expiryThreshold([]) === 7, 'expiryThreshold empty → 7')

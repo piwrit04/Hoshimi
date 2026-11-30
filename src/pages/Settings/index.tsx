@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import {
   Palette,
   Code2,
@@ -20,10 +20,11 @@ import {
   Sparkles,
   ImageIcon,
   Flower2,
+  Type,
 } from 'lucide-react'
 import { FormSwitch } from '@/components/ui/form'
 import { Modal } from '@/components/ui/Modal'
-import { useThemeStore, type ThemeMode } from '@/store/useThemeStore'
+import { useThemeStore, type ThemeMode, type UiFont } from '@/store/useThemeStore'
 import { useAtmosphereStore, DEFAULT_WALLPAPER } from '@/store/useAtmosphereStore'
 import { useOrdersStore } from '@/store/useOrdersStore'
 import { useToastStore } from '@/store/useToastStore'
@@ -46,6 +47,8 @@ const APP_VERSION = __APP_VERSION__
 export default function Settings() {
   const theme = useThemeStore((s) => s.mode)
   const setTheme = useThemeStore((s) => s.setMode)
+  const font = useThemeStore((s) => s.font) ?? 'maple'
+  const setFont = useThemeStore((s) => s.setFont)
   const particlesEnabled = useAtmosphereStore((s) => s.particlesEnabled)
   const setParticlesEnabled = useAtmosphereStore((s) => s.setParticlesEnabled)
   const wallpaperEnabled = useAtmosphereStore((s) => s.wallpaperEnabled)
@@ -396,6 +399,36 @@ export default function Settings() {
                   </SettingRow>
 
                   <SettingRow
+                    icon={Type}
+                    title="界面字体"
+                    description="默认 Maple UI，也可以改用系统字体"
+                  >
+                    <div className="l2g-seg" role="tablist" aria-label="界面字体">
+                      {(
+                        [
+                          { id: 'maple' as UiFont, label: 'Maple UI' },
+                          { id: 'system' as UiFont, label: '系统字体' },
+                        ] as const
+                      ).map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={font === t.id}
+                          className={
+                            font === t.id
+                              ? 'l2g-seg__btn l2g-seg__btn--on'
+                              : 'l2g-seg__btn'
+                          }
+                          onClick={() => setFont(t.id)}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                  </SettingRow>
+
+                  <SettingRow
                     icon={Flower2}
                     title="氛围粒子"
                     description="樱花飘落特效；默认关闭，桌面账本不抢眼"
@@ -467,7 +500,12 @@ export default function Settings() {
                   <SettingRow
                     icon={Keyboard}
                     title="快捷键"
-                    description="查看新建订单、搜索、换页等快捷键；也可按 ?"
+                    description={
+                      <>
+                        查看新建订单、搜索、换页等快捷键；也可按{' '}
+                        <kbd className="dd-kbd">?</kbd>
+                      </>
+                    }
                   >
                     <button
                       type="button"
@@ -497,7 +535,7 @@ export default function Settings() {
                   <SettingRow
                     icon={Info}
                     title="关于星笺"
-                    description="本地代肝订单管理 · 数据仅存本机。自动更新尚未接入。"
+                    description="本地代肝订单管理，数据保存在本机。"
                   >
                     <span className="inline-flex h-6 items-center rounded-full bg-secondary px-2 text-xs font-medium text-muted-foreground tabular-nums">
                       v{APP_VERSION}
@@ -653,8 +691,8 @@ function SettingRow({
 }: {
   icon: React.ComponentType<{ size?: number; className?: string }>
   title: string
-  description?: string
-  children: React.ReactNode
+  description?: ReactNode
+  children: ReactNode
 }) {
   return (
     <div className="dd-settings-row">

@@ -13,6 +13,7 @@ import { useOrdersStore } from '@/store/useOrdersStore'
 import { useNewOrderStore } from '@/store/useNewOrderStore'
 import { useToastStore, toastUndo } from '@/store/useToastStore'
 import { dashboard } from '@/domain/dashboard'
+import { dayPeriod } from '@/domain/dates'
 import { workbench, daysUntilLabel } from '@/domain/workbench'
 import { Button } from '@/components/ui/Button'
 import { Tag } from '@/components/ui/data'
@@ -184,6 +185,10 @@ export default function Dashboard() {
               <CountUp value={k.payoutToday} money />
             </span>
           </Link>
+          <Link to="/orders?mode=待处理" className="l2g-workbench__rail-item l2g-workbench__rail-item--div">
+            <span className="l2g-workbench__rail-label">待处理</span>
+            <span className="l2g-workbench__rail-value tabular-nums">{k.waiting}</span>
+          </Link>
           <Link to="/orders?mode=进行中" className="l2g-workbench__rail-item l2g-workbench__rail-item--div">
             <span className="l2g-workbench__rail-label">进行中</span>
             <span className="l2g-workbench__rail-value tabular-nums">{k.inProgress}</span>
@@ -210,7 +215,7 @@ export default function Dashboard() {
           <div className="min-w-0">
             <h2 className="l2g-workbench__focus-title">待办订单</h2>
             <p className="l2g-workbench__focus-meta">
-              共 {wb.followCount} 条 · 托管 {wb.dueCount} · 普通 {wb.chaseCount}{wb.openTodayCount ? ` · 今日未完成 ${wb.openTodayCount}` : ''}
+              共 {wb.followCount + wb.openTodayCount} 条 · 托管 {wb.dueCount} · 普通 {wb.chaseCount}{wb.openTodayCount ? ` · 今日未完成 ${wb.openTodayCount}` : ''}
             </p>
           </div>
           <div className="flex items-center gap-1 flex-wrap" role="tablist" aria-label="待办筛选" onKeyDown={onFocusTabKeyDown}>
@@ -362,12 +367,12 @@ function formatClock() {
     second: '2-digit',
     hour12: false,
   })
-  const hour = now.getHours()
+  const period = dayPeriod(now)
   let message = '星光不问赶路人，深夜也请照顾好自己。'
-  if (hour >= 5 && hour < 9) message = '清晨好，新的一天从一单开始。'
-  else if (hour >= 9 && hour < 12) message = '上午好，保持节奏，慢慢来也很好。'
-  else if (hour >= 12 && hour < 14) message = '中午记得吃饭，眼睛也休息一下。'
-  else if (hour >= 14 && hour < 18) message = '下午好，喝口水再继续。'
-  else if (hour >= 18 && hour < 22) message = '晚上好，辛苦了，欢迎回来。'
+  if (period === 'morning') message = '清晨好，新的一天从一单开始。'
+  else if (period === 'forenoon') message = '上午好，保持节奏，慢慢来也很好。'
+  else if (period === 'noon') message = '中午记得吃饭，眼睛也休息一下。'
+  else if (period === 'afternoon') message = '下午好，喝口水再继续。'
+  else if (period === 'evening') message = '晚上好，辛苦了，欢迎回来。'
   return { time, message }
 }

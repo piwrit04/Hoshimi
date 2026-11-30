@@ -9,8 +9,13 @@ function applyTheme(theme: 'dark' | 'light') {
   else root.classList.remove('dark')
 }
 
+function applyFont(font: 'maple' | 'system') {
+  document.documentElement.dataset.font = font
+}
+
 export function ThemeSync() {
   const mode = useThemeStore((s) => s.mode)
+  const font = useThemeStore((s) => s.font) ?? 'maple'
 
   useEffect(() => {
     const mql = window.matchMedia?.('(prefers-color-scheme: dark)')
@@ -29,6 +34,10 @@ export function ThemeSync() {
     mql.addEventListener?.('change', handler)
     return () => mql.removeEventListener?.('change', handler)
   }, [mode])
+
+  useEffect(() => {
+    applyFont(font === 'system' ? 'system' : 'maple')
+  }, [font])
 
   return null
 }

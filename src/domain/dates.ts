@@ -24,13 +24,34 @@ export function monthKey(iso: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`
 }
 
-export function greeting(now = new Date()): string {
+export type DayPeriod = 'night' | 'morning' | 'forenoon' | 'noon' | 'afternoon' | 'evening'
+
+/** 问候与时钟副标题共用：上午到 12 点，中午 12-14 点。 */
+export function dayPeriod(now = new Date()): DayPeriod {
   const h = now.getHours()
-  if (h < 5) return '夜深了'
-  if (h < 11) return '早上好'
-  if (h < 14) return '中午好'
-  if (h < 18) return '下午好'
-  return '晚上好'
+  if (h < 5 || h >= 22) return 'night'
+  if (h < 9) return 'morning'
+  if (h < 12) return 'forenoon'
+  if (h < 14) return 'noon'
+  if (h < 18) return 'afternoon'
+  return 'evening'
+}
+
+export function greeting(now = new Date()): string {
+  switch (dayPeriod(now)) {
+    case 'night':
+      return '夜深了'
+    case 'morning':
+      return '早上好'
+    case 'forenoon':
+      return '上午好'
+    case 'noon':
+      return '中午好'
+    case 'afternoon':
+      return '下午好'
+    case 'evening':
+      return '晚上好'
+  }
 }
 
 export function dateLabel(now = new Date()): string {
