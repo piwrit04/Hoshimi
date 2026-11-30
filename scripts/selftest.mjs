@@ -176,6 +176,26 @@ try {
   const active = customers.findActiveCustomer(list, 'd')
   assert(active && active.id === 'a', 'findActiveCustomer returns survivor')
   assert(customers.resolveCustomerId(list, 'missing') === undefined, 'resolve missing → undefined')
+assert(
+  customers.customerMatches({ nickname: '小满', contact: '138-0013-8021', note: '' }, '13800138021'),
+  'phone digits match dashed contact',
+)
+assert(
+  customers.customerMatches({ nickname: '小满', contact: '13800138021', note: '' }, '138 0013'),
+  'spaced query matches phone',
+)
+assert(
+  customers.customerMatches({ nickname: '小满', contact: 'WX_Xiaoman', note: '' }, 'wx_xiaoman'),
+  'contact is case-insensitive',
+)
+assert(
+  customers.customerMatches({ nickname: '小满', contact: '+86 13800138021', note: '' }, '13800138021'),
+  'phone matches +86 contact',
+)
+assert(
+  !customers.customerMatches({ nickname: '小满', contact: '13900001111', note: '备注' }, '13800138021'),
+  'different phone does not match',
+)
 
 
   const note = customers.mergedNote(
@@ -544,6 +564,12 @@ try {
   )
   assert(mixedChase.chaseCount === 1, 'today + yesterday → only yesterday is 催单')
   assert(mixedChase.openNormal.every((o) => o.id === 'qa-chase-yday'), 'openNormal lists only chase orders')
+  const todayOnly = workbench.workbench([todayInProgress, todayWaiting], demo.settings, '', when)
+  assert(todayOnly.chaseCount === 0, 'today-only is not 催单')
+  assert(todayOnly.openTodayCount === 2, 'same-day open orders surface as openToday')
+  assert(todayOnly.openToday.map((o) => o.id).sort().join(',') === 'qa-chase-today,qa-chase-today-wait', 'openToday lists both same-day open orders')
+  assert(mixedChase.openTodayCount === 1 && mixedChase.openToday[0].id === 'qa-chase-today', 'mixed: today goes to openToday, yesterday stays 催单')
+  assert(mixedChase.followCount === mixedChase.chaseCount + mixedChase.dueCount, 'followCount still excludes same-day open')
 
   const dayTrend = dashboard.incomeTrend(demo, 'day', when)
   const tip = dashboard.incomeSmartTip(dash.kpis, dayTrend)

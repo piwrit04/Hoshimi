@@ -21,13 +21,17 @@ type CustomerInfo = { nickname: string; contact: string; note: string }
 export function customerMatches(customer: CustomerInfo, query: string): boolean {
   const q = query.trim().toLowerCase()
   if (!q) return true
-  const note = customer.note.toLowerCase()
-  if (customer.nickname.toLowerCase().includes(q) || note.includes(q)) return true
-  const phone = normalizePhone(q)
-  if (!phone) return false
-  return (
-    normalizePhone(customer.contact).includes(phone) || normalizePhone(note).includes(phone)
-  )
+  const nickname = (customer.nickname ?? '').toLowerCase()
+  const note = (customer.note ?? '').toLowerCase()
+  const contact = (customer.contact ?? '').toLowerCase()
+  if (nickname.includes(q) || note.includes(q) || contact.includes(q)) return true
+  const qDigits = normalizePhone(q).replace(/\D/g, '')
+  if (qDigits.length >= 3) {
+    const contactDigits = normalizePhone(customer.contact ?? '').replace(/\D/g, '')
+    const noteDigits = normalizePhone(customer.note ?? '').replace(/\D/g, '')
+    if (contactDigits.includes(qDigits) || noteDigits.includes(qDigits)) return true
+  }
+  return false
 }
 
 export function customerDeleteBlockReason(orderCount: number): string | null {

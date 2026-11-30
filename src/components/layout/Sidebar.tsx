@@ -2,7 +2,6 @@ import { useEffect, memo, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
-  Boxes,
   Settings,
   PanelLeftClose,
   PanelLeft,
@@ -26,7 +25,7 @@ import { overlayDepth } from '@/lib/overlay-stack';
  * 侧栏 — Linear / Notion / Shopify admin 气质：
  *   顶：品牌 · 主操作「新建订单」
  *   中：工作台主导航
- *   底：设置 / 组件预览（工具区）
+ *   底：设置（工具区；组件预览走未挂导航的 /components）
  * 选中态沿用 l2g-nav-active（浅底 + 左侧品牌竖线），圆角与行卡一致 10px。
  */
 
@@ -45,7 +44,6 @@ const primaryNav: NavItemType[] = [
 
 const utilityNav: NavItemType[] = [
   { icon: Settings, label: '设置', path: '/settings' },
-  { icon: Boxes, label: '组件预览', path: '/components' },
 ];
 
 const navItemBase =

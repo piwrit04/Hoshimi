@@ -34,15 +34,15 @@ const PAGE = 24
 
 type Tab = 'all' | 'chase' | 'due'
 
-const statusTone: Record<OrderStatus, 'brand' | 'warning' | 'success' | 'danger'> = {
+const statusTone: Record<OrderStatus, 'brand' | 'warning' | 'success' | 'danger' | 'default'> = {
   待处理: 'warning',
   进行中: 'brand',
   已完成: 'success',
   已退款: 'danger',
-  已取消: 'danger',
+  已取消: 'default',
 }
 
-type TodoRow = Order & { dueLabel?: string; section: 'chase' | 'due' }
+type TodoRow = Order & { dueLabel?: string; section: 'chase' | 'due' | 'today' }
 
 export default function TodoPage() {
   const orders = useOrdersStore((s) => s.orders)
@@ -71,7 +71,8 @@ export default function TodoPage() {
   const showDue = tab === 'all' || tab === 'due'
   const visibleNormal = showNormal ? model.openNormal : []
   const visibleDue = showDue ? model.expiring : []
-  const quiet = visibleNormal.length === 0 && visibleDue.length === 0
+  const visibleToday = tab === 'all' ? model.openToday : []
+  const quiet = visibleNormal.length === 0 && visibleDue.length === 0 && visibleToday.length === 0
 
   // 到手：dd-money-gold = 品牌柔粉 #D8A0BC（同 Orders da437eb / Customers）
   const meta =
@@ -82,7 +83,11 @@ export default function TodoPage() {
           <>
             今日到手 <span className="dd-money-gold">{yuan(model.todayPayout)}</span>
           </>,
-          follow ? `待收口 ${follow}` : '已全部处理',
+          follow
+            ? `待收口 ${follow}`
+            : model.openTodayCount
+              ? `今日未完成 ${model.openTodayCount}`
+              : '催单和到期都已清完',
           searching
             ? model.matchCount
               ? `${model.matchCount} 条匹配`
@@ -149,9 +154,18 @@ export default function TodoPage() {
     [visibleDue, expireLimit, model.today],
   )
 
+  const todayRows: TodoRow[] = useMemo(
+    () =>
+      visibleToday.map((o) => ({
+        ...o,
+        section: 'today' as const,
+      })),
+    [visibleToday],
+  )
+
   const allRows: TodoRow[] = useMemo(
-    () => [...chaseRows, ...dueRows],
-    [chaseRows, dueRows],
+    () => [...todayRows, ...chaseRows, ...dueRows],
+    [todayRows, chaseRows, dueRows],
   )
 
   const showTypeCol = tab === 'all'
@@ -166,8 +180,12 @@ export default function TodoPage() {
         width: '8%',
         align: 'center',
         render: (r) => (
-          <Tag tone={r.section === 'chase' ? 'warning' : 'brand'}>
-            {r.section === 'chase' ? '催单' : '到期'}
+          <Tag
+            tone={
+              r.section === 'chase' ? 'warning' : r.section === 'due' ? 'brand' : 'info'
+            }
+          >
+            {r.section === 'chase' ? '催单' : r.section === 'due' ? '到期' : '今日新单'}
           </Tag>
         ),
       })
@@ -278,7 +296,7 @@ export default function TodoPage() {
       ? '没有待催的普通单'
       : tab === 'due'
         ? '没有即将到期的进行中托管'
-        : '今天没有待处理的订单'
+        : '没有要催或到期的单'
 
   const emptyHint = searching
     ? '试试清空搜索，或切换催单 / 到期'
@@ -286,7 +304,7 @@ export default function TodoPage() {
       ? '普通单进入待处理 / 进行中后会出现在这里'
       : tab === 'due'
         ? '进行中托管进入到期窗口后会出现在这里'
-        : '记新单或开始处理现有订单后，催单与到期会出现在这里'
+        : '当天新记的未完成单会列在「今日未完成」里，明天才进入催单'
 
   const emptyBlock = (
     <div className="py-16 text-center text-muted-foreground">

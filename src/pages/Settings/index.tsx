@@ -436,9 +436,11 @@ export default function Settings() {
                     </SettingRow>
                   ) : null}
 
-                  <SettingRow icon={Code2} title="开发模式" description="显示调试信息和开发者工具入口">
-                    <FormSwitch checked={devMode} onChange={setDevMode} />
-                  </SettingRow>
+                  {import.meta.env.DEV ? (
+                    <SettingRow icon={Code2} title="开发模式" description="显示调试信息和开发者工具入口">
+                      <FormSwitch checked={devMode} onChange={setDevMode} />
+                    </SettingRow>
+                  ) : null}
                 </SettingGroup>
 
                 <CloudSyncSection />
@@ -694,7 +696,7 @@ function CloudSyncSection() {
         <SettingRow
           icon={CloudOff}
           title="未配置云端"
-          description="缺少 VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY，当前仅本机存储。"
+          description="尚未接入云端，当前仅保存在本机。"
         >
           <span className="text-xs text-muted-foreground">本地模式</span>
         </SettingRow>

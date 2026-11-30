@@ -3,6 +3,7 @@
  *            + 进行中托管即将到期 / 未设到期日
  * 示例单规则同概览（statOrders）
  * 当天新记下的普通单（待处理 / 进行中）不当催，从下一个本地自然日起进入待催。
+ * 这些单进入 openToday，供工作台 / 待办单独列出，不计入催单角标。
  */
 
 import { daysBetween, sameLocalDay, todayISO } from '@/domain/dates'
@@ -58,8 +59,14 @@ export function workbench(
       return a.endDate.localeCompare(b.endDate)
     })
 
+  const dueIds = new Set(expiringAll.map((o) => o.id))
+  const openTodayAll = scoped
+    .filter((o) => openStatus(o) && sameLocalDay(o.createdAt, today) && !dueIds.has(o.id))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+
   const openNormal = openNormalAll.filter((o) => matchQuery(o, q))
   const expiring = expiringAll.filter((o) => matchQuery(o, q))
+  const openToday = openTodayAll.filter((o) => matchQuery(o, q))
 
   const doneToday = scoped.filter((o) => o.status === '已完成' && sameLocalDay(o.completedAt, today))
   const todayPayout = fromCents(doneToday.reduce((s, o) => s + toCents(o.payout), 0))
@@ -68,6 +75,7 @@ export function workbench(
     today,
     openNormal,
     expiring,
+    openToday,
     doneTodayCount: doneToday.length,
     todayPayout,
     threshold,
@@ -75,7 +83,8 @@ export function workbench(
     chaseCount: openNormalAll.length,
     dueCount: expiringAll.length,
     followCount: openNormalAll.length + expiringAll.length,
-    matchCount: openNormal.length + expiring.length,
+    openTodayCount: openTodayAll.length,
+    matchCount: openNormal.length + expiring.length + openToday.length,
   }
 }
 

@@ -1565,12 +1565,6 @@
 }
 
 @container orders-table (max-width: 980px) {
-  .l2g-table .dd-table col[data-col="platform"],
-  .l2g-table .dd-table th[data-col="platform"],
-  .l2g-table .dd-table td[data-col="platform"] {
-    display: none;
-    width: 0;
-  }
   .l2g-table .dd-table th,
   .l2g-table .dd-table td {
     padding-left: 0.625rem;
@@ -2035,6 +2029,9 @@ a.l2g-workbench__rail-item:focus-visible {
   border-radius: 999px;
   flex-shrink: 0;
   background: hsl(var(--muted-foreground));
+}
+.l2g-workbench__row-dot--today {
+  background: hsl(var(--muted-foreground) / 0.45);
 }
 .l2g-workbench__row-dot--chase {
   background: var(--brand-hex);

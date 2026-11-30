@@ -35,12 +35,12 @@ function parseFocus(raw: string | null): FocusTab {
   return 'all'
 }
 
-const statusTone: Record<OrderStatus, 'brand' | 'warning' | 'success' | 'danger'> = {
+const statusTone: Record<OrderStatus, 'brand' | 'warning' | 'success' | 'danger' | 'default'> = {
   待处理: 'warning',
   进行中: 'brand',
   已完成: 'success',
   已退款: 'danger',
-  已取消: 'danger',
+  已取消: 'default',
 }
 
 function orderTitle(o: Order) {
@@ -107,16 +107,26 @@ export default function Dashboard() {
     () => wb.openNormal.map((o) => ({ kind: 'chase' as const, order: o })),
     [wb.openNormal],
   )
+  const todayItems = useMemo(
+    () => wb.openToday.map((o) => ({ kind: 'today' as const, order: o })),
+    [wb.openToday],
+  )
 
   const focusSections = useMemo(() => {
     const due = { id: 'due' as const, label: '托管单', items: dueItems }
     const chase = { id: 'chase' as const, label: '普通单', items: chaseItems }
+    const today = { id: 'today' as const, label: '今日未完成', items: todayItems }
     if (focusTab === 'chase') return [chase].filter((s) => s.items.length > 0)
     if (focusTab === 'due') return [due].filter((s) => s.items.length > 0)
-    return [due, chase].filter((s) => s.items.length > 0)
-  }, [focusTab, dueItems, chaseItems])
+    return [due, chase, today].filter((s) => s.items.length > 0)
+  }, [focusTab, dueItems, chaseItems, todayItems])
 
-  const focusCount = dueItems.length + chaseItems.length
+  const focusCount =
+    focusTab === 'chase'
+      ? chaseItems.length
+      : focusTab === 'due'
+        ? dueItems.length
+        : dueItems.length + chaseItems.length + todayItems.length
 
   const onComplete = (id: string) => {
     const before = orders.find((o) => o.id === id)
@@ -200,7 +210,7 @@ export default function Dashboard() {
           <div className="min-w-0">
             <h2 className="l2g-workbench__focus-title">待办订单</h2>
             <p className="l2g-workbench__focus-meta">
-              共 {wb.followCount} 条 · 托管 {wb.dueCount} · 普通 {wb.chaseCount}
+              共 {wb.followCount} 条 · 托管 {wb.dueCount} · 普通 {wb.chaseCount}{wb.openTodayCount ? ` · 今日未完成 ${wb.openTodayCount}` : ''}
             </p>
           </div>
           <div className="flex items-center gap-1 flex-wrap" role="tablist" aria-label="待办筛选" onKeyDown={onFocusTabKeyDown}>
@@ -231,7 +241,7 @@ export default function Dashboard() {
 
         {focusCount === 0 ? (
           <Empty>
-            <p className="mb-2">今天没有要盯的单</p>
+            <p className="mb-2">没有要催或到期的单</p>
             <Button variant="secondary" size="sm" icon={PlusCircle} onClick={openNewOrder}>
               录一笔
             </Button>
@@ -265,7 +275,9 @@ export default function Dashboard() {
                               'l2g-workbench__row-dot',
                               kind === 'due'
                                 ? 'l2g-workbench__row-dot--due'
-                                : 'l2g-workbench__row-dot--chase',
+                                : kind === 'today'
+                                  ? 'l2g-workbench__row-dot--today'
+                                  : 'l2g-workbench__row-dot--chase',
                             )}
                             aria-hidden="true"
                           />
@@ -286,6 +298,8 @@ export default function Dashboard() {
                             <span className="l2g-workbench__row-kind l2g-workbench__row-kind--due">
                               {daysUntilLabel(wb.today, o.endDate)}
                             </span>
+                          ) : kind === 'today' ? (
+                            <span className="l2g-workbench__row-kind">今日新单</span>
                           ) : (
                             <span className="l2g-workbench__row-kind">催单</span>
                           )}

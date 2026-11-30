@@ -95,7 +95,7 @@ const statusTone = {
   进行中: 'brand',
   已完成: 'success',
   已退款: 'danger',
-  已取消: 'danger',
+  已取消: 'default',
 } as const
 
 function useCustomerRows(search: string, sort: SortKey): Row[] {
@@ -826,6 +826,12 @@ function CustomerDetail({ id }: { id: string }) {
           </Button>
         </div>
       </div>
+
+      {customer.note?.trim() ? (
+        <p className="ds-caption mb-4 px-0.5 whitespace-pre-wrap break-words" title={customer.note.trim()}>
+          备注：{customer.note.trim()}
+        </p>
+      ) : null}
 
       {mergeFromQuery && mergeHintCustomer ? (
         <div className="dd-customers-merge-hint" role="status">

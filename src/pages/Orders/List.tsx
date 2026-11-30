@@ -54,12 +54,12 @@ import { cn } from '@/lib/utils'
  * 点行编辑；开始 / 完成主按钮。
  */
 
-const statusTone: Record<OrderStatus, 'brand' | 'warning' | 'success' | 'danger'> = {
+const statusTone: Record<OrderStatus, 'brand' | 'warning' | 'success' | 'danger' | 'default'> = {
   待处理: 'warning',
   进行中: 'brand',
   已完成: 'success',
   已退款: 'danger',
-  已取消: 'danger',
+  已取消: 'default',
 }
 
 const MODES: { id: OrderMode; label: string }[] = [
@@ -187,11 +187,18 @@ export default function Orders() {
       return
     }
 
-    // 侧栏/无参进入：默认未完成 + 清时间锚，不沿用上次深链
+    // 侧栏/无参进入：默认未完成 + 清时间锚和排序，不沿用上次深链（如今日到手的完成时间）
     setModeState('open')
     setPeriodState('all')
     setPeriodAnchor('createdAt')
-    writeListState({ mode: 'open', period: 'all' })
+    setSortByState('createdAt')
+    setSortDirState('desc')
+    writeListState({
+      mode: 'open',
+      period: 'all',
+      sortBy: 'createdAt',
+      sortDir: 'desc',
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅跟随 filterQueryKey
   }, [filterQueryKey])
 
@@ -401,7 +408,9 @@ export default function Orders() {
 
   const active = rows.filter((o) => !payoutVoid(o))
   const total = active.reduce((s, o) => s + o.amount, 0)
-  const payout = active.reduce((s, o) => s + o.payout, 0)
+  const payout = rows
+    .filter((o) => o.status === '已完成')
+    .reduce((s, o) => s + o.payout, 0)
   const allModeCount = useMemo(
     () =>
       filterOrders(orders, {
@@ -666,7 +675,9 @@ export default function Orders() {
         <FormTextarea
           label="原因"
           rows={2}
-          placeholder="例如：客户要求退款"
+          placeholder={
+            reasonDialog?.to === '已取消' ? '例如：客户不想做了' : '例如：客户要求退款'
+          }
           value={reason}
           onChange={(e) => setReason(e.target.value)}
         />

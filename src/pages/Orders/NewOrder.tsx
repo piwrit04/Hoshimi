@@ -51,7 +51,7 @@ const statusTone = {
   进行中: 'brand',
   已完成: 'success',
   已退款: 'danger',
-  已取消: 'danger',
+  已取消: 'default',
 } as const
 
 export default function NewOrderModal() {
